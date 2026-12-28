@@ -10,6 +10,13 @@
       ],
       "rewrites": [
         {
+          "source": "/api/generate-meals",
+          "function": {
+            "functionId": "generateMealPlan",
+            "region": "us-central1"
+          }
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }
@@ -69,6 +76,35 @@
         "**/node_modules/**"
       ],
       "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    {
+      "site": "zoe-grocery",
+      "public": "public/Zoe-Grocery",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "/api/generate-meals",
+          "function": {
+            "functionId": "generateMealPlan",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/api/predict",
+          "function": {
+            "functionId": "predict",
+            "region": "us-central1"
+          }
+        },
         {
           "source": "**",
           "destination": "/index.html"

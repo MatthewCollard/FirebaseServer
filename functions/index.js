@@ -14,6 +14,7 @@ const tflite = require("@tensorflow/tfjs-tflite");
 const {readFileSync} = require("fs");
 const {tmpdir} = require("os");
 const {join} = require("path");
+exports.generateMealPlan = require("./mealPlanner").generateMealPlan;
 // Initialize Firebase Admin SDK
 admin.initializeApp();
 
