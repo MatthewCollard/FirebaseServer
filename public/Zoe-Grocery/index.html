@@ -180,6 +180,7 @@
 		.recipe-option small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
 		.recipe-option .option-price { color: var(--green); font-size: 10px; font-weight: 700; }
 		.recipe-options-heading { margin: 8px 0 0; color: var(--muted); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+		.recipe-price-note { margin: 10px 0 0; color: var(--muted); font-size: 9px; }
 		.recipe-option-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 5px; }
 		.favorite-toggle { border: 1px solid var(--line); border-radius: 6px; background: white; color: #a57935; font-size: 19px; cursor: pointer; }
 		.favorite-toggle:hover, .favorite-toggle[aria-pressed="true"] { border-color: #d8c18d; background: #fffaf0; }
@@ -368,7 +369,7 @@
 		</div>
 	</main>
 	<dialog id="recipe-dialog" aria-labelledby="dialog-title">
-		<div class="dialog-content"><div class="dialog-top"><div><h2 id="dialog-title">What sounds good?</h2><p id="dialog-subtitle">Pick a meal to add to your plan.</p></div><button class="close-button" id="close-dialog" type="button" aria-label="Close">×</button></div><div class="plan-pickers"><label for="plan-date">Add to day<select id="plan-date"></select></label><label for="plan-slot">Meal<select id="plan-slot"><option value="lunch">Lunch</option><option value="dinner">Dinner</option></select></label></div><div class="recipe-options" id="recipe-options"></div><form class="custom-meal-form" id="custom-meal-form"><h3>Create your own meal</h3><div class="custom-meal-fields"><label for="custom-meal-name">Meal name<input id="custom-meal-name" name="name" type="text" minlength="2" maxlength="80" placeholder="Kraft Dinner" required></label><label for="custom-meal-price">Price for one serving (CAD)<input id="custom-meal-price" name="price" type="number" min="0.01" max="999.99" step="0.01" placeholder="1.25" required></label></div><fieldset class="custom-meal-ingredients"><legend>Ingredients for grocery list (optional)</legend><div class="custom-ingredient-fields" id="custom-ingredient-fields"></div><button class="custom-meal-submit" id="add-custom-ingredient" type="button">＋ Add ingredient</button></fieldset><p class="custom-meal-help">The price counts toward your budget; listed ingredients appear in groceries.</p><button class="custom-meal-submit" type="submit">Create and add meal</button></form></div>
+		<div class="dialog-content"><div class="dialog-top"><div><h2 id="dialog-title">What sounds good?</h2><p id="dialog-subtitle">Pick a meal to add to your plan.</p></div><button class="close-button" id="close-dialog" type="button" aria-label="Close">×</button></div><div class="plan-pickers"><label for="plan-date">Add to day<select id="plan-date"></select></label><label for="plan-slot">Meal<select id="plan-slot"><option value="lunch">Lunch</option><option value="dinner">Dinner</option></select></label></div><p class="recipe-price-note">Prices are approximate CAD per serving, not live store quotes.</p><div class="recipe-options" id="recipe-options"></div><form class="custom-meal-form" id="custom-meal-form"><h3>Create your own meal</h3><div class="custom-meal-fields"><label for="custom-meal-name">Meal name<input id="custom-meal-name" name="name" type="text" minlength="2" maxlength="80" placeholder="Kraft Dinner" required></label><label for="custom-meal-price">Price for one serving (CAD)<input id="custom-meal-price" name="price" type="number" min="0.01" max="999.99" step="0.01" placeholder="1.25" required></label></div><fieldset class="custom-meal-ingredients"><legend>Ingredients for grocery list (optional)</legend><div class="custom-ingredient-fields" id="custom-ingredient-fields"></div><button class="custom-meal-submit" id="add-custom-ingredient" type="button">＋ Add ingredient</button></fieldset><p class="custom-meal-help">The price counts toward your budget; listed ingredients appear in groceries.</p><button class="custom-meal-submit" type="submit">Create and add meal</button></form></div>
 	</dialog>
 	<dialog id="meal-options-dialog" aria-labelledby="meal-options-title">
 		<div class="meal-options-content">
@@ -393,18 +394,78 @@
 			// Avoid Firebase Hosting's 60-second rewrite timeout for meal plans.
 			var MEAL_PLAN_ENDPOINT = "https://generatemealplan-pdpldib6eq-uc.a.run.app/api/generate-meals";
 			var food = {
-				pasta: { name: "Lemony chickpea pasta", cost: 6, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Pasta", "100 g"], ["Chickpeas", "½ can"], ["Lemon", "1"], ["Baby spinach", "½ bag"], ["Parmesan", "25 g"]] },
-				tacos: { name: "Crispy cauliflower tacos", cost: 7, image: "photo-1551504734-5ee1c4a1479b", ingredients: [["Corn tortillas", "2"], ["Cauliflower", "½ head"], ["Avocado", "1"], ["Lime", "1"], ["Greek yogurt", "¼ cup"]] },
-				salmon: { name: "Maple salmon bowls", cost: 9.5, image: "photo-1467003909585-2f8a72700288", ingredients: [["Salmon fillet", "1"], ["Rice", "½ cup"], ["Cucumber", "½"], ["Maple syrup", "1 tbsp"], ["Edamame", "½ cup"]] },
-				curry: { name: "Cozy coconut lentil curry", cost: 6.5, image: "photo-1603894584373-5ac82b2ae398", ingredients: [["Red lentils", "½ cup"], ["Coconut milk", "½ can"], ["Curry paste", "1 tbsp"], ["Naan", "1 piece"], ["Cilantro", "a few sprigs"]] },
-				salad: { name: "Harvest crunch salad", cost: 5.5, image: "photo-1512621776951-a57141f2eefd", ingredients: [["Mixed greens", "½ bag"], ["Sweet potato", "1"], ["Apple", "1"], ["Feta", "30 g"], ["Walnuts", "¼ cup"]] },
-				chicken: { name: "One-pan herby chicken", cost: 8.5, image: "photo-1532550907401-a500c9a57435", ingredients: [["Chicken thighs", "2"], ["Baby potatoes", "250 g"], ["Green beans", "100 g"], ["Garlic", "2 cloves"], ["Fresh herbs", "a few sprigs"]] },
-				gnocchi: { name: "Brown butter pumpkin gnocchi", cost: 7.5, image: "photo-1551183053-bf91a1d81141", ingredients: [["Potato gnocchi", "½ pack"], ["Pumpkin purée", "½ can"], ["Butter", "2 tbsp"], ["Sage", "a few leaves"], ["Parmesan", "25 g"]] },
-				oats: { name: "Overnight berry oats", cost: 2.5, image: "photo-1517673132405-a56a62b18caf", ingredients: [["Rolled oats", "½ cup"], ["Milk", "1 cup"], ["Mixed berries", "½ cup"], ["Chia seeds", "1 tbsp"]] },
-				toast: { name: "Avocado & egg toast", cost: 3.5, image: "photo-1525351484163-7529414344d8", ingredients: [["Sourdough bread", "2 slices"], ["Avocado", "1"], ["Eggs", "2"], ["Chili flakes", "a pinch"]] },
-				soup: { name: "Tomato soup & grilled cheese", cost: 4.5, image: "photo-1547592180-85f173990554", ingredients: [["Crushed tomatoes", "½ can"], ["Sourdough bread", "2 slices"], ["Cheddar", "30 g"], ["Vegetable broth", "1 cup"]] },
-				wrap: { name: "Rainbow hummus wraps", cost: 4, image: "photo-1547592180-85f173990554", ingredients: [["Hummus", "2 tbsp"], ["Wrap", "1"], ["Bell pepper", "1"], ["Cucumber", "½"], ["Carrot", "1"]] }
-			};
+				pasta: { name: "Lemony chickpea pasta", cost: 6.88, servings: 1, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Pasta", "100 g"], ["Chickpeas", "½ can"], ["Lemon", "1"], ["Baby spinach", "½ bag"], ["Parmesan", "25 g"]], instructions: ["Boil pasta until tender and drain, reserving a little pasta water.", "Warm chickpeas and spinach in the pot until the spinach wilts.", "Stir in lemon zest and juice, Parmesan, and enough pasta water to coat."] },
+
+    tacos: { name: "Crispy cauliflower tacos", cost: 7.21, servings: 1, image: "photo-1551504734-5ee1c4a1479b", ingredients: [["Corn tortillas", "2"], ["Cauliflower", "½ head"], ["Avocado", "1"], ["Lime", "1"], ["Greek yogurt", "¼ cup"]], instructions: ["Roast small cauliflower florets at 220°C (425°F) with oil, salt, and pepper until browned.", "Mash avocado with lime juice and a pinch of salt.", "Warm tortillas and fill with cauliflower, avocado, and Greek yogurt."] },
+
+    salmon: { name: "Maple salmon bowls", cost: 5.00, servings: 1, image: "photo-1467003909585-2f8a72700288", ingredients: [["Salmon fillet", "1"], ["Rice", "½ cup"], ["Cucumber", "½"], ["Maple syrup", "1 tbsp"], ["Edamame", "½ cup"]], instructions: ["Cook rice; heat edamame until tender.", "Brush salmon with maple syrup and bake at 200°C (400°F) until cooked through.", "Serve salmon over rice with edamame and sliced cucumber."] },
+
+    curry: { name: "Cozy coconut lentil curry", cost: 12.63, servings: 1, image: "photo-1603894584373-5ac82b2ae398", ingredients: [["Red lentils", "½ cup"], ["Coconut milk", "½ can"], ["Curry paste", "1 tbsp"], ["Naan", "1 piece"], ["Cilantro", "a few sprigs"]], instructions: ["Rinse lentils and add to a pot with coconut milk, curry paste, and ½ cup water.", "Simmer gently for 18–20 minutes, stirring, until lentils are soft.", "Serve with warmed naan and chopped cilantro."] },
+
+    salad: { name: "Harvest crunch salad", cost: 19.69, servings: 1, image: "photo-1512621776951-a57141f2eefd", ingredients: [["Mixed greens", "½ bag"], ["Sweet potato", "1"], ["Apple", "1"], ["Feta", "30 g"], ["Walnuts", "¼ cup"]], instructions: ["Dice sweet potato, toss with oil, and roast at 220°C (425°F) until tender.", "Slice apple and arrange over mixed greens with the roasted sweet potato.", "Finish with crumbled feta, walnuts, and your favorite dressing."] },
+
+    chicken: { name: "One-pan herby chicken", cost: 16.77, servings: 1, image: "photo-1532550907401-a500c9a57435", ingredients: [["Chicken thighs", "2"], ["Baby potatoes", "250 g"], ["Green beans", "100 g"], ["Garlic", "2 cloves"], ["Fresh herbs", "a few sprigs"]], instructions: ["Heat oven to 220°C (425°F) and halve the potatoes.", "Arrange chicken and potatoes on a sheet pan; season with oil, garlic, salt, and pepper.", "Roast until chicken reaches 74°C (165°F), adding green beans for the final 12 minutes.", "Scatter with chopped fresh herbs before serving."] },
+
+    gnocchi: { name: "Brown butter pumpkin gnocchi", cost: 10.11, servings: 1, image: "photo-1551183053-bf91a1d81141", ingredients: [["Potato gnocchi", "½ pack"], ["Pumpkin purée", "½ can"], ["Butter", "2 tbsp"], ["Sage", "a few leaves"], ["Parmesan", "25 g"]], instructions: ["Boil gnocchi according to package directions and drain.", "Melt butter in a pan and cook until it smells nutty; add sage.", "Stir in pumpkin purée and a splash of water, then toss with gnocchi.", "Serve with grated Parmesan."] },
+
+    oats: { name: "Overnight berry oats", cost: 15.44, servings: 1, image: "photo-1517673132405-a56a62b18caf", ingredients: [["Rolled oats", "½ cup"], ["Milk", "1 cup"], ["Mixed berries", "½ cup"], ["Chia seeds", "1 tbsp"]], instructions: ["Stir oats, milk, and chia seeds together in a jar or bowl.", "Cover and refrigerate overnight.", "Top with berries before serving."] },
+
+    toast: { name: "Avocado & egg toast", cost: 2.97, servings: 1, image: "photo-1525351484163-7529414344d8", ingredients: [["Sourdough bread", "2 slices"], ["Avocado", "1"], ["Eggs", "2"], ["Chili flakes", "a pinch"]], instructions: ["Toast the sourdough.", "Cook eggs to your liking.", "Mash avocado onto the toast, season, and top with eggs and chili flakes."] },
+
+    soup: { name: "Tomato soup & grilled cheese", cost: 5.29, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Crushed tomatoes", "½ can"], ["Sourdough bread", "2 slices"], ["Cheddar", "30 g"], ["Vegetable broth", "1 cup"]], instructions: ["Simmer tomatoes and vegetable broth for 10 minutes; season to taste.", "Layer cheddar between sourdough slices.", "Toast the sandwich in a buttered pan, turning once, until golden and melted.", "Serve with the warm tomato soup."] },
+
+    wrap: { name: "Rainbow hummus wraps", cost: 4.02, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Hummus", "2 tbsp"], ["Wrap", "1"], ["Bell pepper", "1"], ["Cucumber", "½"], ["Carrot", "1"]], instructions: ["Slice bell pepper and cucumber into thin strips; grate the carrot.", "Spread hummus over the wrap.", "Add vegetables, roll tightly, and cut in half."] },
+
+    chickenFriedRice: { name: "Quick chicken fried rice", cost: 2.40, servings: 1, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Chicken breast", "100 g"], ["Rice", "¾ cup cooked"], ["Egg", "1"], ["Frozen mixed vegetables", "½ cup"], ["Soy sauce", "1 tbsp"]], instructions: ["Cook the rice, or use leftover rice.", "Cook diced chicken in a hot oiled pan until done.", "Add vegetables and cook until hot, then stir in rice and soy sauce.", "Push rice aside, scramble the egg in the pan, then mix everything together."] },
+
+    beanQuesadilla: { name: "Cheesy black bean quesadilla", cost: 4.55, servings: 1, image: "photo-1551504734-5ee1c4a1479b", ingredients: [["Flour tortilla", "1 large"], ["Black beans", "½ cup"], ["Cheddar cheese", "¼ cup shredded"], ["Salsa", "2 tbsp"], ["Green onion", "1"]], instructions: ["Drain and lightly mash the black beans.", "Spread beans, salsa, cheese, and sliced green onion over half of the tortilla.", "Fold and toast in a lightly oiled pan, turning once, until crisp and melted."] },
+
+    chickpeaCurry: { name: "Tomato chickpea curry", cost: 5.72, servings: 1, image: "photo-1603894584373-5ac82b2ae398", ingredients: [["Chickpeas", "¾ cup"], ["Crushed tomatoes", "½ cup"], ["Coconut milk", "¼ cup"], ["Curry powder", "1 tsp"], ["Rice", "¾ cup cooked"]], instructions: ["Warm curry powder in a small pot with a little oil.", "Add chickpeas and tomatoes; simmer for 10 minutes.", "Stir in coconut milk and heat through.", "Serve over cooked rice."] },
+
+    tunaPasta: { name: "Lemon tuna pasta", cost: 3.23, servings: 1, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Pasta", "90 g"], ["Canned tuna", "½ can drained"], ["Frozen peas", "½ cup"], ["Lemon", "¼"], ["Mayonnaise", "1 tbsp"]], instructions: ["Boil pasta until tender, adding peas for the final 2 minutes.", "Drain, reserving a spoonful of pasta water.", "Flake in tuna and stir through mayonnaise, lemon juice, and a splash of pasta water."] },
+
+    burritoBowl: { name: "Black bean burrito bowl", cost: 2.78, servings: 1, image: "photo-1512621776951-a57141f2eefd", ingredients: [["Rice", "¾ cup cooked"], ["Black beans", "½ cup"], ["Corn", "¼ cup"], ["Salsa", "2 tbsp"], ["Cheddar cheese", "2 tbsp shredded"]], instructions: ["Warm the black beans and corn together with a pinch of cumin.", "Spoon over warm rice.", "Top with salsa and shredded cheese."] },
+
+    turkeyMeatballs: { name: "Turkey meatballs with tomato pasta", cost: 4.66, servings: 1, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Ground turkey", "125 g"], ["Pasta", "75 g"], ["Crushed tomatoes", "½ cup"], ["Breadcrumbs", "1 tbsp"], ["Parmesan", "1 tbsp grated"]], instructions: ["Mix turkey with breadcrumbs, salt, and pepper; shape into small meatballs.", "Brown meatballs in a pan, then add tomatoes and simmer until cooked through.", "Boil pasta, drain, and serve with the sauce and Parmesan."] },
+
+    pestoChickpeaPasta: { name: "Pesto chickpea pasta", cost: 9.49, servings: 1, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Pasta", "90 g"], ["Chickpeas", "½ cup"], ["Basil pesto", "1 tbsp"], ["Baby spinach", "1 cup"], ["Parmesan", "1 tbsp grated"]], instructions: ["Boil pasta until tender; reserve a little pasta water before draining.", "Warm chickpeas and spinach in the pot until the spinach wilts.", "Toss with pasta, pesto, and a splash of pasta water; finish with Parmesan."] },
+
+    peanutNoodles: { name: "Creamy peanut noodles", cost: 1.49, servings: 1, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Spaghetti", "90 g"], ["Peanut butter", "1 tbsp"], ["Soy sauce", "1 tbsp"], ["Carrot", "½ grated"], ["Lime", "¼"]], instructions: ["Boil spaghetti until tender and reserve a little cooking water.", "Whisk peanut butter, soy sauce, lime juice, and warm water into a smooth sauce.", "Toss noodles with sauce and grated carrot."] },
+
+    potatoChili: { name: "Loaded potato and bean chili", cost: 4.65, servings: 1, image: "photo-1532550907401-a500c9a57435", ingredients: [["Russet potato", "1 medium"], ["Kidney beans", "½ cup"], ["Crushed tomatoes", "½ cup"], ["Cheddar cheese", "2 tbsp shredded"], ["Chili powder", "½ tsp"]], instructions: ["Pierce the potato and microwave until tender, turning once.", "Warm kidney beans and tomatoes with chili powder; simmer for 8 minutes.", "Split the potato and spoon chili over it. Top with cheddar."] },
+
+    spinachOmelette: { name: "Spinach and cheddar omelette", cost: 4.97, servings: 1, image: "photo-1525351484163-7529414344d8", ingredients: [["Eggs", "2"], ["Baby spinach", "1 cup"], ["Cheddar cheese", "2 tbsp shredded"], ["Milk", "1 tbsp"], ["Toast", "1 slice"]], instructions: ["Whisk eggs with milk, salt, and pepper.", "Wilt spinach in a lightly buttered pan.", "Pour in eggs and cook gently; add cheddar, fold, and serve with toast."] },
+
+    greekPita: { name: "Greek chickpea pita", cost: 11.92, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Pita", "1"], ["Chickpeas", "½ cup"], ["Cucumber", "¼"], ["Tomato", "1 small"], ["Tzatziki", "2 tbsp"]], instructions: ["Warm the pita and chickpeas.", "Dice cucumber and tomato; season with a pinch of salt and pepper.", "Fill pita with chickpeas, vegetables, and tzatziki."] },
+
+    tofuStirFry: { name: "Ginger tofu vegetable stir-fry", cost: 8.26, servings: 1, image: "photo-1512058564366-18510be2db19", ingredients: [["Firm tofu", "150 g"], ["Frozen stir-fry vegetables", "1 cup"], ["Rice", "¾ cup cooked"], ["Soy sauce", "1 tbsp"], ["Fresh ginger", "1 tsp grated"]], instructions: ["Pat tofu dry and cut into cubes.", "Brown tofu in a hot oiled pan, then add vegetables and ginger.", "Stir-fry until vegetables are hot; add soy sauce and serve over rice."] },
+
+    sausageTray: { name: "Sausage and roasted vegetables", cost: 3.57, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Smoked sausage", "100 g"], ["Baby potatoes", "150 g"], ["Bell pepper", "½"], ["Yellow onion", "¼"], ["Canola oil", "1 tsp"]], instructions: ["Heat oven to 220°C (425°F).", "Slice sausage and vegetables; toss with oil, salt, and pepper.", "Roast on a sheet pan for 20–25 minutes, turning once, until potatoes are tender."] },
+
+    macAndCheese: { name: "Homemade stovetop mac and cheese", cost: 0.89, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Macaroni", "90 g"], ["Cheddar cheese", "¼ cup shredded"], ["Milk", "¼ cup"], ["Butter", "1 tsp"], ["Flour", "1 tsp"]], instructions: ["Boil macaroni until tender and drain.", "Melt butter in the pot, stir in flour, then gradually whisk in milk.", "Stir in cheddar until smooth, then fold in macaroni and season to taste."] },
+
+    kraftDinner: { name: "Kraft Dinner", cost: 1.55, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Kraft Dinner macaroni and cheese", "1 box", 1.27], ["Milk", "¼ cup", 0.10], ["Butter", "1 tbsp", 0.18]], instructions: ["Boil the macaroni according to the package directions, then drain.", "Stir in the cheese sauce powder, milk, and butter until creamy."] },
+
+    cannedSoupToast: { name: "Canned soup and toast", cost: 2.30, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Canned tomato soup", "1 can", 1.47], ["Bread", "2 slices", 0.80], ["Butter", "1 tsp", 0.03]], instructions: ["Heat the soup in a small pot, stirring occasionally, until hot.", "Toast the bread and spread with butter.", "Serve the soup with toast."] },
+
+    instantNoodles: { name: "Instant noodles", cost: 0.48, servings: 1, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Instant noodles", "1 packet", 0.48]], instructions: ["Bring water to a boil in a small pot.", "Add noodles and cook for the time on the package.", "Stir in the seasoning packet and serve hot."] },
+
+    tunaWrap: { name: "Tuna and crunchy veggie wrap", cost: 5.85, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Flour tortilla", "1"], ["Canned tuna", "½ can drained"], ["Mayonnaise", "1 tbsp"], ["Carrot", "½ grated"], ["Lettuce", "2 leaves"]], instructions: ["Mix tuna with mayonnaise, salt, and pepper.", "Add grated carrot and lettuce to the tortilla.", "Spoon in tuna, roll tightly, and slice in half."] },
+
+    lentilSoup: { name: "Carrot red lentil soup", cost: 4.59, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Red lentils", "⅓ cup"], ["Carrot", "1 small"], ["Vegetable broth", "1½ cups"], ["Crushed tomatoes", "¼ cup"], ["Ground cumin", "¼ tsp"]], instructions: ["Rinse lentils and dice the carrot.", "Add lentils, carrot, broth, tomatoes, and cumin to a pot.", "Simmer for 20 minutes, stirring occasionally, until lentils are soft."] },
+
+    bananaPancakes: { name: "Banana oat pancakes", cost: 0.93, servings: 1, image: "photo-1517673132405-a56a62b18caf", ingredients: [["Banana", "1 small"], ["Egg", "1"], ["Rolled oats", "⅓ cup"], ["Milk", "2 tbsp"], ["Maple syrup", "1 tsp"]], instructions: ["Mash banana and mix with egg, oats, and milk.", "Spoon small pancakes into a lightly greased warm pan.", "Cook until set and golden on both sides; serve with maple syrup."] },
+
+    blackBeanSoup: { name: "Smoky black bean soup", cost: 6.22, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Black beans", "¾ cup"], ["Crushed tomatoes", "½ cup"], ["Vegetable broth", "½ cup"], ["Yellow onion", "¼"], ["Smoked paprika", "¼ tsp"]], instructions: ["Dice onion and cook in a little oil until softened.", "Add beans, tomatoes, broth, and smoked paprika.", "Simmer for 12 minutes; mash some beans to thicken if desired."] },
+
+    couscousBowl: { name: "Roasted vegetable couscous bowl", cost: 9.65, servings: 1, image: "photo-1512621776951-a57141f2eefd", ingredients: [["Couscous", "½ cup"], ["Zucchini", "½ small"], ["Chickpeas", "⅓ cup"], ["Lemon", "¼"], ["Feta", "2 tbsp crumbled"]], instructions: ["Roast diced zucchini and chickpeas at 220°C (425°F) with a little oil for 15 minutes.", "Pour boiling water over couscous, cover for 5 minutes, then fluff.", "Serve vegetables over couscous with lemon juice and feta."] },
+
+    chickenSoup: { name: "Chicken and rice soup", cost: 6.66, servings: 1, image: "photo-1547592180-85f173990554", ingredients: [["Chicken breast", "100 g"], ["Rice", "¼ cup uncooked"], ["Carrot", "½"], ["Celery", "1 stalk"], ["Chicken broth", "2 cups"]], instructions: ["Dice chicken, carrot, and celery.", "Bring broth and rice to a simmer; add chicken and vegetables.", "Cook for 18–20 minutes until rice is tender and chicken is fully cooked."] },
+
+    shrimpGarlicNoodles: { name: "Garlic shrimp noodles", cost: 3.50, servings: 1, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Shrimp", "100 g"], ["Egg noodles", "90 g"], ["Garlic", "1 clove"], ["Soy sauce", "1 tbsp"], ["Frozen peas", "¼ cup"]], instructions: ["Cook noodles according to package directions and drain.", "Cook shrimp and minced garlic in a lightly oiled pan until shrimp are opaque.", "Add peas, noodles, and soy sauce; toss until heated through."] },
+
+    chickpeaSalad: { name: "Cucumber chickpea salad", cost: 10.33, servings: 1, image: "photo-1512621776951-a57141f2eefd", ingredients: [["Chickpeas", "¾ cup"], ["Cucumber", "½"], ["Tomato", "1 small"], ["Lemon", "¼"], ["Feta", "2 tbsp crumbled"]], instructions: ["Drain chickpeas and dice cucumber and tomato.", "Toss with lemon juice, a little olive oil, salt, and pepper.", "Top with crumbled feta and serve."] }
+};
 			var dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 			var dayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 			var state = loadState();
@@ -644,9 +705,23 @@
 						}
 						recipe.ingredients.forEach(function (ingredient) {
 							var key = groceryKey(ingredient[0]);
-							if (!items[key]) items[key] = { name: ingredient[0], amounts: [], key: key, uses: 0 };
+							if (!items[key]) items[key] = {
+								name: ingredient[0],
+								amounts: [],
+								key: key,
+								uses: 0,
+								catalogPriceTotal: 0,
+								catalogPricedUses: 0,
+								catalogUnpricedUses: 0
+							};
 							items[key].amounts.push(ingredient[1]);
 							items[key].uses++;
+							if (Number.isFinite(ingredient[2])) {
+								items[key].catalogPriceTotal += ingredient[2];
+								items[key].catalogPricedUses++;
+							} else {
+								items[key].catalogUnpricedUses++;
+							}
 						});
 					});
 				});
@@ -657,6 +732,8 @@
 					var price = hasManualPrice ? Math.round(item.manualPriceTotal * 100) / 100 :
 						estimate && Number(estimate.uses) > 0 ?
 						Math.round(Number(estimate.total) * item.uses / Number(estimate.uses) * 100) / 100 :
+						item.catalogPricedUses > 0 && item.catalogUnpricedUses === 0 ?
+						Math.round(item.catalogPriceTotal * 100) / 100 :
 						null;
 					return {
 						name: item.name,
@@ -664,7 +741,9 @@
 						key: item.key,
 						price: Number.isFinite(price) ? price : null,
 						manualPrice: hasManualPrice,
-						title: hasManualPrice ? "Price entered by you" : estimate ? estimate.title : ""
+						title: hasManualPrice ? "Price entered by you" : estimate ? estimate.title :
+							item.catalogPricedUses > 0 && item.catalogUnpricedUses === 0 ?
+							"Approximate ingredient cost based on regional Walmart Canada listings" : ""
 					};
 				});
 			}
@@ -902,13 +981,18 @@
 				document.getElementById("recipe-detail-title").textContent = recipe.name;
 				document.getElementById("recipe-detail-description").textContent = recipe.description || "";
 				var ingredients = recipe.ingredients.map(function (item) {
-					return '<li>' + safeText(item[1]) + ' ' + safeText(item[0]) + '</li>';
+					var ingredientEstimate = Number.isFinite(item[2]) ?
+						' <span class="recipe-price-note">· ~' + moneyExact(item[2]) + ' CAD est.</span>' : "";
+					return '<li>' + safeText(item[1]) + ' ' + safeText(item[0]) + ingredientEstimate + '</li>';
 				}).join("");
 				var instructions = recipe.instructions.map(function (step) {
 					return '<li>' + safeText(step) + '</li>';
 				}).join("");
 				document.getElementById("recipe-detail-body").innerHTML =
-					'<h3>Ingredients · serves ' + recipeServings(recipe) + '</h3><ul>' + ingredients + '</ul><h3>How to make it</h3><ol>' + instructions + '</ol>';
+					'<h3>Ingredients · serves ' + recipeServings(recipe) + '</h3><ul>' + ingredients + '</ul>' +
+					(recipe.ingredients.some(function (item) { return Number.isFinite(item[2]); }) ?
+						'<p class="recipe-price-note">Approximate regional CAD ingredient costs from Walmart Canada listings; Oakville shelf prices may vary.</p>' : "") +
+					'<h3>How to make it</h3><ol>' + instructions + '</ol>';
 				document.getElementById("recipe-detail-dialog").showModal();
 			}
 			function validMealOption(option) {
