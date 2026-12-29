@@ -1,7 +1,7 @@
 "use strict";
 
 /* eslint-disable require-jsdoc, valid-jsdoc */
-const MAX_INGREDIENT_SEARCHES = 18;
+const MAX_PLAN_INGREDIENTS = 50;
 const FOOD_GROUPS = {
   dairy: ["milk", "buttermilk", "cheese", "butter", "cream", "yogurt", "whey"],
   seafood: [
@@ -84,7 +84,12 @@ function normalizePreferences(includeFoods = [], avoidFoods = []) {
 }
 
 /** Validate an OpenAI plan and normalize its recipes and basket. */
-function normalizeDraft(value, dayCount, preferences = {}) {
+function normalizeDraft(
+    value,
+    dayCount,
+    preferences = {},
+    skippedMeals = [],
+) {
   if (!value || !Array.isArray(value.days) ||
       value.days.length !== dayCount ||
       !Array.isArray(value.shoppingList)) {
@@ -93,49 +98,51 @@ function normalizeDraft(value, dayCount, preferences = {}) {
 
   const seenDays = new Set();
   const ingredients = new Set();
+  const skippedSlots = new Set(skippedMeals.map((meal) =>
+    `${meal.dayOffset}:${meal.slot}`,
+  ));
   const days = value.days.map((day) => {
     if (!Number.isInteger(day.dayOffset) || day.dayOffset < 0 ||
         day.dayOffset >= dayCount || seenDays.has(day.dayOffset)) {
       throw new Error("The generated plan has invalid or duplicate dates.");
     }
     seenDays.add(day.dayOffset);
-    return {
-      dayOffset: day.dayOffset,
-      lunch: normalizeRecipe(day.lunch, ingredients),
-      dinner: normalizeRecipe(day.dinner, ingredients),
-    };
+    const normalizedDay = {dayOffset: day.dayOffset};
+    ["lunch", "dinner"].forEach((slot) => {
+      normalizedDay[slot] = skippedSlots.has(`${day.dayOffset}:${slot}`) ?
+        null : normalizeRecipe(day[slot], ingredients);
+    });
+    return normalizedDay;
   });
 
   if (seenDays.size !== dayCount) {
     throw new Error("The generated plan is missing one or more days.");
   }
-  if (ingredients.size > MAX_INGREDIENT_SEARCHES) {
+  if (ingredients.size > MAX_PLAN_INGREDIENTS) {
     throw new Error(
-        `This plan needs prices for ${ingredients.size} ingredients; ` +
-        `the live-price limit is ${MAX_INGREDIENT_SEARCHES}.`,
+        `This plan needs estimates for ${ingredients.size} ingredients; ` +
+        `the plan limit is ${MAX_PLAN_INGREDIENTS}.`,
     );
   }
 
-  const allIngredients = days.flatMap((day) =>
-    ["lunch", "dinner"].flatMap((slot) =>
-      day[slot].ingredients.map((item) => item.name),
-    ),
+  const recipeText = days.flatMap((day) =>
+    ["lunch", "dinner"].flatMap((slot) => {
+      if (!day[slot]) return [];
+      return [
+        day[slot].name,
+        day[slot].description,
+        ...day[slot].ingredients.flatMap((item) => [
+          item.name,
+          item.amount,
+        ]),
+        ...day[slot].instructions,
+      ];
+    }),
   );
-  const includeFoods = preferences.includeFoods || [];
   const avoidFoods = preferences.avoidFoods || [];
-  const missingFoods = includeFoods.filter((food) =>
-    !allIngredients.some((ingredient) =>
-      matchesIngredient(food, ingredient),
-    ),
-  );
-  if (missingFoods.length) {
-    throw new Error(
-        `The generated plan didn't include: ${missingFoods.join(", ")}.`,
-    );
-  }
   const includedAvoidedFoods = avoidFoods.filter((food) =>
-    allIngredients.some((ingredient) =>
-      matchesIngredient(food, ingredient),
+    recipeText.some((text) =>
+      matchesIngredient(food, text),
     ),
   );
   if (includedAvoidedFoods.length) {
@@ -145,27 +152,137 @@ function normalizeDraft(value, dayCount, preferences = {}) {
     );
   }
 
-  const shoppingList = value.shoppingList.map((item) => {
-    const key = normalizeIngredient(item.name);
-    if (!key || !ingredients.has(key) || !Number.isInteger(item.packages) ||
-        item.packages < 1 || item.packages > 8 ||
-        typeof item.amount !== "string" || item.amount.length > 80) {
+  const ingredientDetails = new Map();
+  days.forEach((day) => {
+    ["lunch", "dinner"].forEach((slot) => {
+      if (!day[slot]) return;
+      day[slot].ingredients.forEach((item) => {
+        const key = normalizeIngredient(item.name);
+        const detail = ingredientDetails.get(key) || {
+          name: item.name,
+          amounts: [],
+          prices: [],
+          uses: 0,
+        };
+        detail.amounts.push(item.amount);
+        detail.prices.push(item.estimatedPackagePrice);
+        detail.uses++;
+        ingredientDetails.set(key, detail);
+      });
+    });
+  });
+
+  const shoppingItems = new Map();
+  let ignoredItems = 0;
+  let invalidEstimates = 0;
+  value.shoppingList.forEach((item) => {
+    if (!item || typeof item.name !== "string") {
       throw new Error("The generated shopping list contains invalid items.");
     }
+    const key = normalizeIngredient(item.name);
+    if (!key) {
+      throw new Error("The generated shopping list contains invalid items.");
+    }
+    if (!ingredients.has(key)) {
+      ignoredItems++;
+      return;
+    }
+    if (!Number.isInteger(item.packages) ||
+        item.packages < 1 || item.packages > 8 ||
+        typeof item.amount !== "string" || item.amount.trim().length === 0 ||
+        item.amount.length > 80) {
+      throw new Error("The generated shopping list contains invalid items.");
+    }
+    const estimate = isValidEstimate(item.estimatedPackagePrice) ?
+      Math.round(item.estimatedPackagePrice * 100) / 100 : null;
+    if (item.estimatedPackagePrice !== undefined && estimate === null) {
+      invalidEstimates++;
+    }
+    const existing = shoppingItems.get(key);
+    if (existing) {
+      existing.packages = Math.max(existing.packages, item.packages);
+      if (existing.estimatedPackagePrice === null) {
+        existing.estimatedPackagePrice = estimate;
+      }
+    } else {
+      shoppingItems.set(key, {
+        amount: item.amount.trim(),
+        packages: item.packages,
+        estimatedPackagePrice: estimate,
+      });
+    }
+  });
+  if (ignoredItems) {
+    console.warn(
+        "Ignored shopping-list rows not used in recipes:",
+        ignoredItems,
+    );
+  }
+  if (invalidEstimates) {
+    console.warn(
+        "Replaced invalid shopping-list price estimates:",
+        invalidEstimates,
+    );
+  }
+  let rebuiltItems = 0;
+  const shoppingList = Array.from(
+      ingredientDetails.entries(),
+  ).map(([key, detail]) => {
+    const item = shoppingItems.get(key);
+    if (!item) rebuiltItems++;
     return {
-      name: item.name.trim(),
-      amount: item.amount.trim(),
-      packages: item.packages,
+      name: detail.name,
+      amount: item ? item.amount : formatIngredientAmounts(detail.amounts),
+      packages: item ? item.packages : Math.min(8, detail.uses),
+      estimatedPackagePrice: item &&
+        isValidEstimate(item.estimatedPackagePrice) ?
+          Math.round(item.estimatedPackagePrice * 100) / 100 :
+          median(detail.prices),
+      uses: detail.uses,
       key,
     };
   });
-  const shoppingKeys = new Set(shoppingList.map((item) => item.key));
-  if (shoppingKeys.size !== shoppingList.length ||
-      shoppingKeys.size !== ingredients.size ||
-      Array.from(ingredients).some((key) => !shoppingKeys.has(key))) {
-    throw new Error("The generated shopping list doesn't match its recipes.");
+  if (rebuiltItems) {
+    console.warn(
+        "Rebuilt missing shopping-list rows from recipe ingredients:",
+        rebuiltItems,
+    );
   }
   return {days, shoppingList};
+}
+
+/** Check that an AI-provided package estimate is a plausible CAD amount. */
+function isValidEstimate(price) {
+  return Number.isFinite(price) && price >= 0.01 && price < 1000;
+}
+
+/** Use a median to combine repeated ingredient estimates. */
+function median(values) {
+  const sorted = values.filter(isValidEstimate)
+      .sort((left, right) => left - right);
+  if (!sorted.length) {
+    throw new Error(
+        "The generated plan is missing an ingredient price estimate.",
+    );
+  }
+  const middle = Math.floor(sorted.length / 2);
+  const value = sorted.length % 2 ? sorted[middle] :
+      (sorted[middle - 1] + sorted[middle]) / 2;
+  return Math.round(value * 100) / 100;
+}
+
+/** Combine repeated recipe amounts into a concise shopping-list amount. */
+function formatIngredientAmounts(amounts) {
+  const counts = new Map();
+  amounts.forEach((amount) =>
+    counts.set(amount, (counts.get(amount) || 0) + 1),
+  );
+  const combined = Array.from(counts.entries()).map(([amount, count]) =>
+    count > 1 ? `${amount} x ${count}` : amount,
+  ).join("; ");
+  if (combined.length <= 80) return combined;
+  const suffix = ` (+${amounts.length - 1} uses)`;
+  return `${amounts[0].slice(0, 80 - suffix.length)}${suffix}`;
 }
 
 /** Validate one recipe and register each ingredient in the plan. */
@@ -184,12 +301,19 @@ function normalizeRecipe(recipe, ingredientKeys) {
   const ingredients = recipe.ingredients.map((item) => {
     if (!item || typeof item.name !== "string" || item.name.trim().length < 2 ||
         item.name.length > 80 || typeof item.amount !== "string" ||
-        item.amount.length > 80) {
+        item.amount.length > 80 ||
+        !isValidEstimate(item.estimatedPackagePrice)) {
       throw new Error("A generated recipe has an invalid ingredient.");
     }
     const name = item.name.trim();
-    ingredientKeys.add(normalizeIngredient(name));
-    return {name, amount: item.amount.trim()};
+    const key = normalizeIngredient(name);
+    if (!key) throw new Error("A generated recipe has an invalid ingredient.");
+    ingredientKeys.add(key);
+    return {
+      name,
+      amount: item.amount.trim(),
+      estimatedPackagePrice: Math.round(item.estimatedPackagePrice * 100) / 100,
+    };
   });
   const instructions = recipe.instructions.map((step) => {
     if (typeof step !== "string" || step.length > 300) {
@@ -212,7 +336,7 @@ function pricePlan(draft, productPrices, budget) {
   draft.shoppingList.forEach((item) => {
     const product = productPrices.get(item.key);
     if (!product) {
-      throw new Error(`No matching store listing was found for ${item.name}.`);
+      throw new Error(`No AI price estimate is available for ${item.name}.`);
     }
     const cents = Math.round(product.price * item.packages * 100);
     itemCosts.set(item.key, {cents, product});
@@ -223,6 +347,7 @@ function pricePlan(draft, productPrices, budget) {
   const usageIndexes = new Map();
   draft.days.forEach((day) => {
     ["lunch", "dinner"].forEach((slot) => {
+      if (!day[slot]) return;
       day[slot].ingredients.forEach((ingredient) => {
         const key = normalizeIngredient(ingredient.name);
         usageCounts.set(key, (usageCounts.get(key) || 0) + 1);
@@ -234,12 +359,15 @@ function pricePlan(draft, productPrices, budget) {
   const meals = [];
   draft.days.forEach((day) => {
     ["lunch", "dinner"].forEach((slot) => {
+      if (!day[slot]) return;
       let costCents = 0;
       day[slot].ingredients.forEach((ingredient) => {
         const key = normalizeIngredient(ingredient.name);
         const item = itemCosts.get(key);
         if (!item) {
-          throw new Error(`A store price is missing for ${ingredient.name}.`);
+          throw new Error(
+              `An AI price estimate is missing for ${ingredient.name}.`,
+          );
         }
         const count = usageCounts.get(key);
         const share = Math.floor(item.cents / count);
@@ -258,15 +386,11 @@ function pricePlan(draft, productPrices, budget) {
   });
 
   if (allocatedCents !== totalCents) {
-    throw new Error("The store basket total couldn't be reconciled.");
-  }
-  const total = totalCents / 100;
-  if (total > budget) {
     throw new Error(
-        `The live-priced basket is ${total.toFixed(2)} CAD, above your ` +
-        `${budget.toFixed(2)} CAD budget. Try a higher budget or regenerate.`,
+        "The estimated grocery basket total couldn't be reconciled.",
     );
   }
+  const total = totalCents / 100;
 
   const shoppingList = draft.shoppingList.map((item) => {
     const priced = itemCosts.get(item.key);
@@ -274,17 +398,18 @@ function pricePlan(draft, productPrices, budget) {
       name: item.name,
       amount: item.amount,
       packages: item.packages,
+      uses: usageCounts.get(item.key),
       price: priced.product.price,
       total: priced.cents / 100,
       title: priced.product.title,
       source: priced.product.source,
     };
   });
-  return {meals, shoppingList, total};
+  return {meals, shoppingList, total, overBudget: total > budget};
 }
 
 module.exports = {
-  MAX_INGREDIENT_SEARCHES,
+  MAX_PLAN_INGREDIENTS,
   normalizeIngredient,
   matchesIngredient,
   normalizePreferences,

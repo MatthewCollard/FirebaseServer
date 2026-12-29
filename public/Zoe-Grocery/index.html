@@ -99,6 +99,12 @@
 		.meal-cost { margin-top: 3px; color: var(--muted); font-size: 9px; }
 		.meal-cost span { color: var(--green); font-weight: 700; }
 		.meal-card-wrap { min-width: 0; }
+		.meal-card-actions { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+		.remove-meal-button, .month-skip, .skip-empty-button { padding: 2px 0; border: 0; background: transparent; color: #8b7565; font-size: 8px; cursor: pointer; }
+		.remove-meal-button:hover, .month-skip:hover, .skip-empty-button:hover { color: #a34032; text-decoration: underline; }
+		.month-skip { margin-left: 4px; font-size: 11px; font-weight: 700; }
+		.skip-empty-button { margin-left: auto; }
+		.skip-state { color: var(--muted); font-size: 8px; }
 		.recipe-details-link { margin: 4px 0 0; padding: 2px 0; border: 0; background: transparent; color: var(--green); font-size: 9px; font-weight: 700; cursor: pointer; }
 		.recipe-details-link:hover { color: var(--green-dark); text-decoration: underline; }
 		.meal-empty { width: 100%; min-height: 112px; padding: 10px 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; border: 1px dashed #deded4; border-radius: 5px; background: #fbfaf6; color: #909188; font-size: 9px; cursor: pointer; }
@@ -161,7 +167,9 @@
 		.dialog-top h2 { margin: 0; font-family: var(--serif); font-size: 23px; font-weight: 500; }
 		.dialog-top p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
 		.close-button { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
-		.recipe-options { margin-top: 17px; display: grid; gap: 8px; max-height: 54vh; overflow-y: auto; }
+		#recipe-dialog { max-height: calc(100vh - 28px); }
+		#recipe-dialog .dialog-content { max-height: calc(100vh - 28px); display: flex; flex-direction: column; }
+		.recipe-options { min-height: 0; margin-top: 17px; display: grid; gap: 8px; max-height: 40vh; overflow-y: auto; }
 		.plan-pickers { margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 		.plan-pickers label { display: grid; gap: 5px; color: #676d62; font-size: 10px; font-weight: 700; }
 		.plan-pickers select { width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--ink); font-size: 11px; }
@@ -171,6 +179,46 @@
 		.recipe-option strong { display: block; font-size: 11px; }
 		.recipe-option small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
 		.recipe-option .option-price { color: var(--green); font-size: 10px; font-weight: 700; }
+		.recipe-options-heading { margin: 8px 0 0; color: var(--muted); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+		.recipe-option-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 5px; }
+		.favorite-toggle { border: 1px solid var(--line); border-radius: 6px; background: white; color: #a57935; font-size: 19px; cursor: pointer; }
+		.favorite-toggle:hover, .favorite-toggle[aria-pressed="true"] { border-color: #d8c18d; background: #fffaf0; }
+		.custom-meal-form { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+		.custom-meal-form h3 { margin: 0 0 8px; font-size: 11px; }
+		.custom-meal-fields { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 8px; }
+		.custom-meal-fields label { display: grid; gap: 4px; color: var(--muted); font-size: 9px; font-weight: 700; }
+		.custom-meal-fields input { width: 100%; min-width: 0; height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--ink); font: inherit; }
+		.custom-meal-ingredients { margin: 9px 0 0; padding: 0; border: 0; }
+		.custom-meal-ingredients legend { margin-bottom: 5px; color: var(--muted); font-size: 9px; font-weight: 700; }
+		.custom-ingredient-fields { max-height: 92px; overflow-y: auto; }
+		.custom-ingredient-row { margin-top: 5px; display: grid; grid-template-columns: minmax(0, 1fr) 100px 28px; gap: 5px; }
+		.custom-ingredient-row input { width: 100%; min-width: 0; height: 30px; padding: 0 7px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--ink); font: inherit; font-size: 9px; }
+		.remove-custom-ingredient { border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--muted); cursor: pointer; }
+		.custom-meal-help { margin: 6px 0 0; color: var(--muted); font-size: 9px; }
+		.custom-meal-submit { min-height: 32px; margin-top: 8px; padding: 0 10px; border: 1px solid #dfe3d8; border-radius: 5px; background: white; color: var(--green-dark); font-size: 10px; font-weight: 700; cursor: pointer; }
+		.custom-meal-submit:hover { border-color: #9bac91; background: #f8faf5; }
+		#meal-options-dialog { width: min(960px, calc(100vw - 28px)); max-height: calc(100vh - 28px); }
+		.meal-options-content { max-height: calc(100vh - 28px); padding: 22px; display: flex; flex-direction: column; }
+		.meal-options-budget { margin-top: 15px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #dfe7d9; border-radius: 7px; background: #f3f7ef; }
+		.meal-options-budget strong { display: block; font-size: 13px; }
+		.meal-options-budget p, .meal-options-budget span { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+		.meal-options-total { text-align: right; white-space: nowrap; }
+		.meal-options-total strong { color: var(--green-dark); font-size: 18px; }
+		.meal-options-note { min-height: 15px; margin: 7px 0 0; color: var(--muted); font-size: 10px; }
+		.meal-option-groups { min-height: 0; margin-top: 9px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; overflow-y: auto; }
+		.meal-option-group { min-width: 0; }
+		.meal-option-group h3 { margin: 7px 0 9px; font-size: 12px; }
+		.meal-option-group h3 span { color: var(--muted); font-size: 10px; font-weight: 500; }
+		.meal-option-list { display: grid; grid-template-columns: 1fr; gap: 7px; }
+		.meal-option-card { width: 100%; min-height: 76px; padding: 9px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 6px; background: #fff; text-align: left; cursor: pointer; }
+		.meal-option-card:hover, .meal-option-card.selected { border-color: #91a887; background: #f5f8f1; }
+		.meal-option-card:disabled { opacity: .48; cursor: not-allowed; }
+		.meal-option-card strong { display: block; font-size: 11px; }
+		.meal-option-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+		.meal-option-card .option-price { padding-top: 1px; color: var(--green-dark); font-size: 10px; font-weight: 700; white-space: nowrap; }
+		.meal-options-footer { margin-top: 13px; padding-top: 12px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--line); }
+		.meal-options-footer button { min-height: 36px; padding: 0 13px; border: 1px solid var(--line); border-radius: 5px; background: #fff; font-size: 11px; cursor: pointer; }
+		.meal-options-footer .primary-button:disabled { opacity: .5; cursor: not-allowed; }
 		.recipe-detail-body { margin-top: 17px; }
 		.recipe-detail-body h3 { margin: 14px 0 7px; font-size: 11px; }
 		.recipe-detail-body p, .recipe-detail-body li { color: #656a60; font-size: 11px; line-height: 1.55; }
@@ -231,6 +279,8 @@
 			.month-cell { min-height: 58px; padding: 5px 3px; }
 			.month-meal { margin-top: 5px; font-size: 8px; }
 			.month-day-label { font-size: 8px; }
+			.meal-options-content { padding: 16px; }
+			.meal-option-groups { grid-template-columns: 1fr; gap: 8px; }
 		}
 		@media (prefers-reduced-motion: reduce) {
 			*, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -249,20 +299,20 @@
 		</section>
 		<div class="toolbar">
 			<div class="date-nav"><button class="icon-button" id="previous-period" type="button" aria-label="Previous period">‹</button><strong id="period-label"></strong><button class="icon-button" id="next-period" type="button" aria-label="Next period">›</button><button class="today-button" id="go-today" type="button">Today</button></div>
-			<span class="toolbar-note">Made for two · estimates in CAD</span>
+			<span class="toolbar-note">For one person · AI estimates in CAD</span>
 		</div>
-		<section class="ai-tools" aria-label="Generate a store-priced meal plan">
-			<div class="ai-intro"><strong>Plan with a little AI magic ✨</strong><span>OpenAI builds the menu; up to 18 live online listings help check the grocery basket against your budget. API quotas may apply.</span></div>
-			<label for="store-name">Grocery store<input id="store-name" maxlength="50" value="Walmart" autocomplete="organization"></label>
-			<label for="store-location">Store area<input class="location-input" id="store-location" maxlength="100" value="Oakville, Ontario, Canada" autocomplete="address-level2"></label>
+		<section class="ai-tools" aria-label="Generate an AI-estimated meal plan">
+			<div class="ai-intro"><strong>Plan with a little AI magic ✨</strong><span>OpenAI creates recipes and estimates typical prices for your chosen store and area. These aren't live quotes; check shelf prices before shopping.</span></div>
+			<label for="store-name">Store for estimates<input id="store-name" maxlength="50" value="Walmart" autocomplete="organization"></label>
+			<label for="store-location">Area for estimates<input class="location-input" id="store-location" maxlength="100" value="Oakville, Ontario, Canada" autocomplete="address-level2"></label>
 			<button class="primary-button" id="generate-plan" type="button">Generate meal plan</button>
-			<p class="ai-status" id="ai-status" role="status" aria-live="polite">Online listing prices can change and may not reflect local shelf stock.</p>
+			<p class="ai-status" id="ai-status" role="status" aria-live="polite">AI price estimates aren't live; verify prices before shopping.</p>
 		</section>
 		<section class="food-preferences" aria-labelledby="preference-title">
-			<div class="preference-heading"><strong id="preference-title">What should be on the menu?</strong><span>Choose ingredients to include or avoid; you can also type your own.</span></div>
+			<div class="preference-heading"><strong id="preference-title">What should be on the menu?</strong><span>Favor ingredients you like; they don't have to appear in every meal. Avoided foods are excluded.</span></div>
 			<div class="preference-groups">
 				<fieldset>
-					<legend>Must include</legend>
+					<legend>Prefer more often</legend>
 					<div class="food-chips">
 						<label class="food-chip"><input type="checkbox" data-food-type="include" value="Eggs"><span>Eggs</span></label>
 						<label class="food-chip"><input type="checkbox" data-food-type="include" value="Chicken"><span>Chicken</span></label>
@@ -272,8 +322,8 @@
 						<label class="food-chip"><input type="checkbox" data-food-type="include" value="Mushrooms"><span>Mushrooms</span></label>
 						<label class="food-chip"><input type="checkbox" data-food-type="include" value="Broccoli"><span>Broccoli</span></label>
 					</div>
-					<label class="sr-only" for="include-custom">Other ingredients to include</label>
-					<input class="custom-foods" id="include-custom" type="text" placeholder="Other foods, separated by commas">
+					<label class="sr-only" for="include-custom">Other ingredients to prefer</label>
+					<input class="custom-foods" id="include-custom" type="text" placeholder="Foods to favor, separated by commas">
 				</fieldset>
 				<fieldset>
 					<legend>Avoid</legend>
@@ -305,11 +355,11 @@
 					<div class="budget-amount"><strong id="budget-spent">$0</strong><span>of <span id="budget-total">$120</span> planned</span><button class="budget-edit" id="edit-budget" type="button">Edit</button></div>
 					<div class="progress-track" role="progressbar" id="budget-progress" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
 					<div class="budget-footer"><span id="budget-remaining">Loading budget</span><strong id="budget-percent">0%</strong></div>
-					<p class="budget-help">Meal estimates are for two people. A few cozy dinners out? Just leave yourself a little wiggle room.</p>
+					<p class="budget-help">Meal costs are estimates for one person. Generated prices are AI estimates, not live quotes; leave a little wiggle room.</p>
 				</section>
 				<section class="side-card grocery-card" aria-labelledby="grocery-title">
 					<div class="grocery-title"><h2 id="grocery-title">Little grocery list</h2><span class="grocery-count" id="grocery-count">0</span></div>
-					<p class="grocery-sub" id="grocery-sub">For the meals you've planned</p>
+					<p class="grocery-sub" id="grocery-sub">Approximate costs for planned meals</p>
 					<ul class="grocery-list" id="grocery-list"></ul>
 					<div class="grocery-actions"><button class="text-button" id="copy-list" type="button">Copy list</button><button class="text-button" id="clear-checked" type="button">Clear checked</button></div>
 				</section>
@@ -318,7 +368,19 @@
 		</div>
 	</main>
 	<dialog id="recipe-dialog" aria-labelledby="dialog-title">
-		<div class="dialog-content"><div class="dialog-top"><div><h2 id="dialog-title">What sounds good?</h2><p id="dialog-subtitle">Pick a meal to add to your plan.</p></div><button class="close-button" id="close-dialog" type="button" aria-label="Close">×</button></div><div class="plan-pickers"><label for="plan-date">Add to day<select id="plan-date"></select></label><label for="plan-slot">Meal<select id="plan-slot"><option value="lunch">Lunch</option><option value="dinner">Dinner</option></select></label></div><div class="recipe-options" id="recipe-options"></div></div>
+		<div class="dialog-content"><div class="dialog-top"><div><h2 id="dialog-title">What sounds good?</h2><p id="dialog-subtitle">Pick a meal to add to your plan.</p></div><button class="close-button" id="close-dialog" type="button" aria-label="Close">×</button></div><div class="plan-pickers"><label for="plan-date">Add to day<select id="plan-date"></select></label><label for="plan-slot">Meal<select id="plan-slot"><option value="lunch">Lunch</option><option value="dinner">Dinner</option></select></label></div><div class="recipe-options" id="recipe-options"></div><form class="custom-meal-form" id="custom-meal-form"><h3>Create your own meal</h3><div class="custom-meal-fields"><label for="custom-meal-name">Meal name<input id="custom-meal-name" name="name" type="text" minlength="2" maxlength="80" placeholder="Kraft Dinner" required></label><label for="custom-meal-price">Price for one serving (CAD)<input id="custom-meal-price" name="price" type="number" min="0.01" max="999.99" step="0.01" placeholder="1.25" required></label></div><fieldset class="custom-meal-ingredients"><legend>Ingredients for grocery list (optional)</legend><div class="custom-ingredient-fields" id="custom-ingredient-fields"></div><button class="custom-meal-submit" id="add-custom-ingredient" type="button">＋ Add ingredient</button></fieldset><p class="custom-meal-help">The price counts toward your budget; listed ingredients appear in groceries.</p><button class="custom-meal-submit" type="submit">Create and add meal</button></form></div>
+	</dialog>
+	<dialog id="meal-options-dialog" aria-labelledby="meal-options-title">
+		<div class="meal-options-content">
+			<div class="dialog-top"><div><h2 id="meal-options-title">Choose this week's meals</h2><p id="meal-options-subtitle">Select up to one option for each available meal slot.</p></div><button class="close-button" id="close-meal-options" type="button" aria-label="Close meal options">×</button></div>
+			<div class="meal-options-budget" aria-live="polite"><div><strong id="meal-options-selection-count">0 meals selected</strong><p>Estimated cost updates as you choose recipes.</p></div><div class="meal-options-total"><strong id="meal-options-total">$0.00</strong><span> of <span id="meal-options-budget">$0.00</span> budget</span></div></div>
+			<p class="meal-options-note" id="meal-options-note" aria-live="polite"></p>
+			<div class="meal-option-groups">
+				<section class="meal-option-group" aria-labelledby="lunch-options-heading"><h3 id="lunch-options-heading">Lunch options <span id="lunch-option-count"></span></h3><div class="meal-option-list" id="lunch-option-list"></div></section>
+				<section class="meal-option-group" aria-labelledby="dinner-options-heading"><h3 id="dinner-options-heading">Dinner options <span id="dinner-option-count"></span></h3><div class="meal-option-list" id="dinner-option-list"></div></section>
+			</div>
+			<div class="meal-options-footer"><button id="cancel-meal-options" type="button">Cancel</button><button class="primary-button" id="apply-meal-options" type="button" disabled>Use selected meals</button></div>
+		</div>
 	</dialog>
 	<dialog id="recipe-detail-dialog" aria-labelledby="recipe-detail-title">
 		<div class="dialog-content"><div class="dialog-top"><div><h2 id="recipe-detail-title"></h2><p id="recipe-detail-description"></p></div><button class="close-button" id="close-recipe-detail" type="button" aria-label="Close recipe">×</button></div><div class="recipe-detail-body" id="recipe-detail-body"></div></div>
@@ -328,26 +390,21 @@
 		(function () {
 			"use strict";
 			var STORAGE_KEY = "zoes-table-planner-v1";
+			// Avoid Firebase Hosting's 60-second rewrite timeout for meal plans.
+			var MEAL_PLAN_ENDPOINT = "https://generatemealplan-pdpldib6eq-uc.a.run.app/api/generate-meals";
 			var food = {
-				pasta: { name: "Lemony chickpea pasta", cost: 12, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Pasta", "1 box"], ["Chickpeas", "1 can"], ["Lemon", "2"], ["Baby spinach", "1 bag"], ["Parmesan", "1 small wedge"]] },
-				tacos: { name: "Crispy cauliflower tacos", cost: 14, image: "photo-1551504734-5ee1c4a1479b", ingredients: [["Corn tortillas", "1 pack"], ["Cauliflower", "1 head"], ["Avocado", "2"], ["Lime", "2"], ["Greek yogurt", "1 small tub"]] },
-				salmon: { name: "Maple salmon bowls", cost: 19, image: "photo-1467003909585-2f8a72700288", ingredients: [["Salmon fillets", "2"], ["Rice", "1 cup"], ["Cucumber", "1"], ["Maple syrup", "2 tbsp"], ["Edamame", "1 cup"]] },
-				curry: { name: "Cozy coconut lentil curry", cost: 13, image: "photo-1603894584373-5ac82b2ae398", ingredients: [["Red lentils", "1 cup"], ["Coconut milk", "1 can"], ["Curry paste", "2 tbsp"], ["Naan", "1 pack"], ["Cilantro", "1 bunch"]] },
-				salad: { name: "Harvest crunch salad", cost: 11, image: "photo-1512621776951-a57141f2eefd", ingredients: [["Mixed greens", "1 box"], ["Sweet potato", "2"], ["Apple", "2"], ["Feta", "1 small block"], ["Walnuts", "½ cup"]] },
-				chicken: { name: "One-pan herby chicken", cost: 17, image: "photo-1532550907401-a500c9a57435", ingredients: [["Chicken thighs", "4"], ["Baby potatoes", "1 bag"], ["Green beans", "1 bag"], ["Garlic", "1 bulb"], ["Fresh herbs", "1 bunch"]] },
-				gnocchi: { name: "Brown butter pumpkin gnocchi", cost: 15, image: "photo-1551183053-bf91a1d81141", ingredients: [["Potato gnocchi", "1 pack"], ["Pumpkin purée", "1 can"], ["Butter", "¼ cup"], ["Sage", "1 bunch"], ["Parmesan", "1 small wedge"]] },
-				oats: { name: "Overnight berry oats", cost: 5, image: "photo-1517673132405-a56a62b18caf", ingredients: [["Rolled oats", "1 cup"], ["Milk", "1 carton"], ["Mixed berries", "1 cup"], ["Chia seeds", "2 tbsp"]] },
-				toast: { name: "Avocado & egg toast", cost: 7, image: "photo-1525351484163-7529414344d8", ingredients: [["Sourdough bread", "1 loaf"], ["Avocado", "2"], ["Eggs", "4"], ["Chili flakes", "1 jar"]] },
-				soup: { name: "Tomato soup & grilled cheese", cost: 9, image: "photo-1547592180-85f173990554", ingredients: [["Crushed tomatoes", "1 can"], ["Sourdough bread", "1 loaf"], ["Cheddar", "1 block"], ["Vegetable broth", "1 carton"]] },
-				wrap: { name: "Rainbow hummus wraps", cost: 8, image: "photo-1547592180-85f173990554", ingredients: [["Hummus", "1 tub"], ["Wraps", "1 pack"], ["Bell peppers", "2"], ["Cucumber", "1"], ["Carrots", "2"]] }
+				pasta: { name: "Lemony chickpea pasta", cost: 6, image: "photo-1473093295043-cdd812d0e601", ingredients: [["Pasta", "100 g"], ["Chickpeas", "½ can"], ["Lemon", "1"], ["Baby spinach", "½ bag"], ["Parmesan", "25 g"]] },
+				tacos: { name: "Crispy cauliflower tacos", cost: 7, image: "photo-1551504734-5ee1c4a1479b", ingredients: [["Corn tortillas", "2"], ["Cauliflower", "½ head"], ["Avocado", "1"], ["Lime", "1"], ["Greek yogurt", "¼ cup"]] },
+				salmon: { name: "Maple salmon bowls", cost: 9.5, image: "photo-1467003909585-2f8a72700288", ingredients: [["Salmon fillet", "1"], ["Rice", "½ cup"], ["Cucumber", "½"], ["Maple syrup", "1 tbsp"], ["Edamame", "½ cup"]] },
+				curry: { name: "Cozy coconut lentil curry", cost: 6.5, image: "photo-1603894584373-5ac82b2ae398", ingredients: [["Red lentils", "½ cup"], ["Coconut milk", "½ can"], ["Curry paste", "1 tbsp"], ["Naan", "1 piece"], ["Cilantro", "a few sprigs"]] },
+				salad: { name: "Harvest crunch salad", cost: 5.5, image: "photo-1512621776951-a57141f2eefd", ingredients: [["Mixed greens", "½ bag"], ["Sweet potato", "1"], ["Apple", "1"], ["Feta", "30 g"], ["Walnuts", "¼ cup"]] },
+				chicken: { name: "One-pan herby chicken", cost: 8.5, image: "photo-1532550907401-a500c9a57435", ingredients: [["Chicken thighs", "2"], ["Baby potatoes", "250 g"], ["Green beans", "100 g"], ["Garlic", "2 cloves"], ["Fresh herbs", "a few sprigs"]] },
+				gnocchi: { name: "Brown butter pumpkin gnocchi", cost: 7.5, image: "photo-1551183053-bf91a1d81141", ingredients: [["Potato gnocchi", "½ pack"], ["Pumpkin purée", "½ can"], ["Butter", "2 tbsp"], ["Sage", "a few leaves"], ["Parmesan", "25 g"]] },
+				oats: { name: "Overnight berry oats", cost: 2.5, image: "photo-1517673132405-a56a62b18caf", ingredients: [["Rolled oats", "½ cup"], ["Milk", "1 cup"], ["Mixed berries", "½ cup"], ["Chia seeds", "1 tbsp"]] },
+				toast: { name: "Avocado & egg toast", cost: 3.5, image: "photo-1525351484163-7529414344d8", ingredients: [["Sourdough bread", "2 slices"], ["Avocado", "1"], ["Eggs", "2"], ["Chili flakes", "a pinch"]] },
+				soup: { name: "Tomato soup & grilled cheese", cost: 4.5, image: "photo-1547592180-85f173990554", ingredients: [["Crushed tomatoes", "½ can"], ["Sourdough bread", "2 slices"], ["Cheddar", "30 g"], ["Vegetable broth", "1 cup"]] },
+				wrap: { name: "Rainbow hummus wraps", cost: 4, image: "photo-1547592180-85f173990554", ingredients: [["Hummus", "2 tbsp"], ["Wrap", "1"], ["Bell pepper", "1"], ["Cucumber", "½"], ["Carrot", "1"]] }
 			};
-			var recipeIds = Object.keys(food);
-			var baseMeals = [
-				{ lunch: "oats", dinner: "pasta" }, { lunch: "toast", dinner: "tacos" },
-				{ lunch: "wrap", dinner: "salmon" }, { lunch: "soup", dinner: "curry" },
-				{ lunch: "oats", dinner: "chicken" }, { lunch: "toast", dinner: "salad" },
-				{ lunch: "wrap", dinner: "gnocchi" }
-			];
 			var dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 			var dayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 			var state = loadState();
@@ -359,18 +416,29 @@
 			var target = null;
 			var toastTimer;
 			var currentDates = [];
+			var pendingMealOptions = null;
+			var pendingMealSlots = null;
+			var selectedMealOptions = { lunch: {}, dinner: {} };
 			var weekGrid = document.getElementById("days-grid");
 			var monthGrid = document.getElementById("month-grid");
 
 			function loadState() {
 				try {
 					var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+					var plans = saved.plans && typeof saved.plans === "object" ? saved.plans : {};
+					var hasSkipState = saved.skippedMeals && typeof saved.skippedMeals === "object" &&
+						!Array.isArray(saved.skippedMeals);
+					var skippedMeals = hasSkipState ?
+						saved.skippedMeals : migrateLegacyPlannerState(plans);
 					return {
-						plans: saved.plans && typeof saved.plans === "object" ? saved.plans : {},
+						plans: plans,
+						skippedMeals: skippedMeals,
+						favoriteRecipes: Array.isArray(saved.favoriteRecipes) ?
+							saved.favoriteRecipes.filter(function (id) { return typeof id === "string"; }) : [],
 						weeklyBudget: Number(saved.weeklyBudget) > 0 ? Number(saved.weeklyBudget) : 165,
 						checked: saved.checked && typeof saved.checked === "object" ? saved.checked : {},
 						customRecipes: saved.customRecipes && typeof saved.customRecipes === "object" ? saved.customRecipes : {},
-						livePrices: saved.livePrices && typeof saved.livePrices === "object" ? saved.livePrices : {},
+						estimatedPrices: saved.estimatedPrices && typeof saved.estimatedPrices === "object" ? saved.estimatedPrices : {},
 						foodPreferences: saved.foodPreferences && typeof saved.foodPreferences === "object" ? {
 							include: Array.isArray(saved.foodPreferences.include) ? saved.foodPreferences.include : [],
 							avoid: Array.isArray(saved.foodPreferences.avoid) ? saved.foodPreferences.avoid : []
@@ -378,8 +446,35 @@
 					};
 				} catch (error) {
 					showToast("Saved planner data couldn't be read; starting with a fresh plan.");
-					return { plans: {}, weeklyBudget: 165, checked: {}, customRecipes: {}, livePrices: {}, foodPreferences: { include: [], avoid: [] } };
+					return { plans: {}, skippedMeals: {}, favoriteRecipes: [], weeklyBudget: 165, checked: {}, customRecipes: {}, estimatedPrices: {}, foodPreferences: { include: [], avoid: [] } };
 				}
+			}
+			function migrateLegacyPlannerState(plans) {
+				var skippedMeals = {};
+				// Older versions persisted these starter meals; clear them without losing event skips.
+				var legacyDefaults = [
+					{ lunch: "oats", dinner: "pasta" },
+					{ lunch: "toast", dinner: "tacos" },
+					{ lunch: "wrap", dinner: "salmon" },
+					{ lunch: "soup", dinner: "curry" },
+					{ lunch: "oats", dinner: "chicken" },
+					{ lunch: "toast", dinner: "salad" },
+					{ lunch: "wrap", dinner: "gnocchi" }
+				];
+				Object.keys(plans).forEach(function (date) {
+					var plan = plans[date];
+					if (!plan || typeof plan !== "object") return;
+					var skipped = {};
+					var parsedDate = new Date(date + "T12:00:00");
+					var weekdayIndex = (parsedDate.getDay() + 6) % 7;
+					var defaults = legacyDefaults[weekdayIndex];
+					["lunch", "dinner"].forEach(function (slot) {
+						if (plan[slot] === null) skipped[slot] = true;
+						if (defaults && plan[slot] === defaults[slot]) plan[slot] = null;
+					});
+					if (Object.keys(skipped).length) skippedMeals[date] = skipped;
+				});
+				return skippedMeals;
 			}
 			function saveState() {
 				try {
@@ -398,19 +493,31 @@
 				monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
 				return monday;
 			}
-			function getPlan(date, index) {
+			function getPlan(date) {
 				var key = dateKey(date);
-				if (!state.plans[key]) {
-					var meals = baseMeals[((index % baseMeals.length) + baseMeals.length) % baseMeals.length];
-					state.plans[key] = { lunch: meals.lunch, dinner: meals.dinner };
+				if (!state.plans[key] || typeof state.plans[key] !== "object") {
+					state.plans[key] = { lunch: null, dinner: null };
 				}
+				if (state.plans[key].lunch === undefined) state.plans[key].lunch = null;
+				if (state.plans[key].dinner === undefined) state.plans[key].dinner = null;
 				return state.plans[key];
+			}
+			function isMealSkipped(date, slot) {
+				var dateSkips = state.skippedMeals[typeof date === "string" ? date : dateKey(date)];
+				return Boolean(dateSkips && dateSkips[slot]);
+			}
+			function setMealSkipped(date, slot, skipped) {
+				if (skipped) {
+					if (!state.skippedMeals[date]) state.skippedMeals[date] = {};
+					state.skippedMeals[date][slot] = true;
+					return;
+				}
+				if (!state.skippedMeals[date]) return;
+				delete state.skippedMeals[date][slot];
+				if (Object.keys(state.skippedMeals[date]).length === 0) delete state.skippedMeals[date];
 			}
 			function imageUrl(id) {
 				return "https://images.unsplash.com/" + id + "?auto=format&fit=crop&w=480&q=75";
-			}
-			function money(amount) {
-				return new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(amount);
 			}
 			function safeText(text) {
 				return String(text).replace(/[&<>"']/g, function (char) {
@@ -424,15 +531,32 @@
 			function moneyExact(amount) {
 				return new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
 			}
+			function recipeServings(recipe) {
+				return Number.isInteger(recipe.servings) && recipe.servings > 0 ?
+					recipe.servings : recipe.instructions ? 2 : 1;
+			}
+			function recipeCostPerPerson(recipe) {
+				return Number(recipe.cost) / recipeServings(recipe);
+			}
 			function createMealTile(date, slot, recipeId) {
 				if (!recipeId || !food[recipeId]) {
-					return '<button type="button" class="meal-empty" data-date="' + dateKey(date) + '" data-slot="' + slot + '"><b aria-hidden="true">+</b><span>Pick a meal</span></button>';
+					var emptyDate = dateKey(date);
+					var skipped = isMealSkipped(emptyDate, slot);
+					var skipAction = skipped ?
+						'<span class="skip-state">Skipped for event</span><button class="skip-empty-button" type="button" data-restore-skip data-date="' + emptyDate + '" data-slot="' + slot + '">Undo</button>' :
+						'<span></span><button class="skip-empty-button" type="button" data-remove-meal data-date="' + emptyDate + '" data-slot="' + slot + '">Skip for event</button>';
+					return '<div class="meal-card-wrap"><button type="button" class="meal-empty" data-date="' + emptyDate + '" data-slot="' + slot + '"><b aria-hidden="true">+</b><span>Add a meal</span></button><div class="meal-card-actions">' + skipAction + '</div></div>';
 				}
 				var recipe = food[recipeId];
-				var tile = '<button type="button" class="meal-tile" data-date="' + dateKey(date) + '" data-slot="' + slot + '" aria-label="Change ' + slot + ': ' + safeText(recipe.name) + '" style="width:100%;padding:0;border:0;text-align:left;cursor:pointer"><img class="meal-image" src="' + imageUrl(recipe.image) + '" alt="" loading="lazy"><span class="meal-info" style="display:block"><span class="meal-name">' + safeText(recipe.name) + '</span><span class="meal-cost"><span>' + money(recipe.cost) + '</span> / 2</span></span></button>';
-				return recipe.instructions ?
-					'<div class="meal-card-wrap">' + tile + '<button class="recipe-details-link" type="button" data-recipe-detail="' + safeText(recipeId) + '">View recipe</button></div>' :
-					tile;
+				var dateValue = dateKey(date);
+				var tile = '<button type="button" class="meal-tile" data-date="' + dateValue + '" data-slot="' + slot + '" aria-label="Change ' + slot + ': ' + safeText(recipe.name) + '" style="width:100%;padding:0;border:0;text-align:left;cursor:pointer"><img class="meal-image" src="' + imageUrl(recipe.image) + '" alt="" loading="lazy"><span class="meal-info" style="display:block"><span class="meal-name">' + safeText(recipe.name) + '</span><span class="meal-cost"><span>' + moneyExact(recipeCostPerPerson(recipe)) + '</span> / person est.</span></span></button>';
+				var details = recipe.instructions ?
+					'<button class="recipe-details-link" type="button" data-recipe-detail="' + safeText(recipeId) + '">View recipe</button>' :
+					'<span></span>';
+				var weekday = date.toLocaleDateString("en-CA", { weekday: "long" });
+				var actions = '<div class="meal-card-actions">' + details +
+					'<button class="remove-meal-button" type="button" data-remove-meal data-date="' + dateValue + '" data-slot="' + slot + '" aria-label="Remove ' + weekday + ' ' + slot + ' for an event" title="Remove this meal from the plan">Remove</button></div>';
+				return '<div class="meal-card-wrap">' + tile + actions + '</div>';
 			}
 			function renderWeek() {
 				var start = mondayOf(new Date());
@@ -454,7 +578,7 @@
 				end.setDate(start.getDate() + 6);
 				document.getElementById("period-label").textContent = start.toLocaleDateString("en-CA", { month: "long", day: "numeric" }) + " – " + end.toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric" });
 				document.getElementById("planner-subtitle").textContent = "A little inspiration for every day";
-				document.getElementById("plan-footnote").textContent = "Tap a meal to swap in something new.";
+				document.getElementById("plan-footnote").textContent = "Tap to swap a meal, or choose Skip for an event.";
 			}
 			function renderMonth() {
 				var today = new Date();
@@ -471,14 +595,17 @@
 					var plan = getPlan(date, i);
 					currentDates.push(date);
 					var recipe = food[plan.dinner];
-					html += '<div class="month-cell' + (inMonth ? "" : " outside") + (isToday ? " is-today" : "") + '"><div class="month-date"><span>' + date.getDate() + '</span>' + (isToday ? '<i class="today-mark" aria-label="Today"></i>' : "") + '</div><span class="month-meal">' + (recipe ? safeText(recipe.name) : "No dinner planned") + '</span></div>';
+					var skipDinner = recipe && inMonth ?
+						'<button class="month-skip" type="button" data-remove-meal data-date="' + key + '" data-slot="dinner" aria-label="Remove dinner for ' + key + '">×</button>' :
+						"";
+					html += '<div class="month-cell' + (inMonth ? "" : " outside") + (isToday ? " is-today" : "") + '"><div class="month-date"><span>' + date.getDate() + '</span>' + (isToday ? '<i class="today-mark" aria-label="Today"></i>' : "") + '</div><span class="month-meal">' + (recipe ? safeText(recipe.name) : "No dinner planned") + '</span>' + skipDinner + '</div>';
 				}
 				monthGrid.innerHTML = html;
 				monthGrid.hidden = false;
 				weekGrid.hidden = true;
 				document.getElementById("period-label").textContent = monthDate.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
 				document.getElementById("planner-subtitle").textContent = "A month of good things to eat";
-				document.getElementById("plan-footnote").textContent = "Use Add a meal to plan any day this month.";
+				document.getElementById("plan-footnote").textContent = "Skip a meal for an event or add one back later.";
 			}
 			function getDatesForPeriod() {
 				if (period === "week") {
@@ -496,24 +623,59 @@
 				getDatesForPeriod().forEach(function (date) {
 					var plan = getPlan(date, 0);
 					["lunch", "dinner"].forEach(function (slot) {
-						var recipe = food[plan[slot]];
+						var recipeId = plan[slot];
+						var recipe = food[recipeId];
 						if (!recipe) return;
+						if (recipe.manualPrice === true && recipe.ingredients.length === 0) {
+							var customKey = "custom-meal-" + recipeId;
+							if (!items[customKey]) {
+								items[customKey] = {
+									name: recipe.name,
+									amounts: [],
+									key: customKey,
+									uses: 0,
+									manualPriceTotal: 0
+								};
+							}
+							items[customKey].amounts.push("1 serving");
+							items[customKey].uses++;
+							items[customKey].manualPriceTotal += recipeCostPerPerson(recipe);
+							return;
+						}
 						recipe.ingredients.forEach(function (ingredient) {
-							if (!items[ingredient[0]]) items[ingredient[0]] = { amount: ingredient[1], key: groceryKey(ingredient[0]) };
+							var key = groceryKey(ingredient[0]);
+							if (!items[key]) items[key] = { name: ingredient[0], amounts: [], key: key, uses: 0 };
+							items[key].amounts.push(ingredient[1]);
+							items[key].uses++;
 						});
 					});
 				});
-				return Object.keys(items).sort().map(function (name) {
-					var item = items[name];
-					var livePrice = state.livePrices[item.key];
+				return Object.keys(items).sort().map(function (key) {
+					var item = items[key];
+					var estimate = state.estimatedPrices[item.key];
+					var hasManualPrice = Number.isFinite(item.manualPriceTotal);
+					var price = hasManualPrice ? Math.round(item.manualPriceTotal * 100) / 100 :
+						estimate && Number(estimate.uses) > 0 ?
+						Math.round(Number(estimate.total) * item.uses / Number(estimate.uses) * 100) / 100 :
+						null;
 					return {
-						name: name,
-						amount: livePrice ? livePrice.amount : item.amount,
+						name: item.name,
+						amount: formatGroceryAmounts(item.amounts),
 						key: item.key,
-						price: livePrice ? livePrice.total : null,
-						title: livePrice ? livePrice.title : ""
+						price: Number.isFinite(price) ? price : null,
+						manualPrice: hasManualPrice,
+						title: hasManualPrice ? "Price entered by you" : estimate ? estimate.title : ""
 					};
 				});
+			}
+			function formatGroceryAmounts(amounts) {
+				var counts = {};
+				amounts.forEach(function (amount) {
+					counts[amount] = (counts[amount] || 0) + 1;
+				});
+				return Object.keys(counts).map(function (amount) {
+					return amount + (counts[amount] > 1 ? " × " + counts[amount] : "");
+				}).join(", ");
 			}
 			function renderGroceries() {
 				var groceries = getGroceries();
@@ -521,32 +683,39 @@
 				var list = groceries.map(function (item) {
 					var checked = state.checked[item.key] === true;
 					if (checked) checkedCount++;
-					var price = item.price === null ? "" : " · " + moneyExact(item.price);
+					var price = item.price === null ? "" : item.manualPrice ?
+						" · " + moneyExact(item.price) :
+						" · ~" + moneyExact(item.price) + " est.";
 					return '<li><input class="grocery-check" type="checkbox" id="grocery-' + item.key + '" data-key="' + item.key + '"' + (checked ? " checked" : "") + '><label for="grocery-' + item.key + '">' + safeText(item.name) + '</label><span class="grocery-amount" title="' + safeText(item.title) + '">' + safeText(item.amount) + safeText(price) + '</span></li>';
 				});
 				document.getElementById("grocery-list").innerHTML = list.length ? list.join("") : '<li class="grocery-empty">Add a meal and your shopping list will come together here.</li>';
 				document.getElementById("grocery-count").textContent = Math.max(0, groceries.length - checkedCount);
-				document.getElementById("grocery-sub").textContent = period === "week" ? "For the meals you've planned this week" : "For the meals you've planned this month";
+				document.getElementById("grocery-sub").textContent = period === "week" ? "Estimated costs for this week's meals" : "Estimated costs for this month's meals";
 			}
 			function renderBudget() {
 				var dates = getDatesForPeriod();
 				var total = dates.reduce(function (sum, date) {
 					var plan = getPlan(date, 0);
-					return sum + ["lunch", "dinner"].reduce(function (slotSum, slot) { return slotSum + (food[plan[slot]] ? food[plan[slot]].cost : 0); }, 0);
+					return sum + ["lunch", "dinner"].reduce(function (slotSum, slot) { return slotSum + (food[plan[slot]] ? recipeCostPerPerson(food[plan[slot]]) : 0); }, 0);
 				}, 0);
 				var budget = period === "week" ? state.weeklyBudget : state.weeklyBudget * dates.length / 7;
 				var percent = budget ? Math.round(total / budget * 100) : 0;
 				document.getElementById("budget-caption").textContent = period === "week" ? "Weekly budget" : "Monthly budget";
-				document.getElementById("budget-spent").textContent = money(total);
-				document.getElementById("budget-total").textContent = money(budget);
-				document.getElementById("budget-remaining").textContent = total > budget ? money(total - budget) + " over budget" : money(budget - total) + " left to plan";
+				document.getElementById("budget-spent").textContent = moneyExact(total);
+				document.getElementById("budget-total").textContent = moneyExact(budget);
+				document.getElementById("budget-remaining").textContent = total > budget ? moneyExact(total - budget) + " over budget" : moneyExact(budget - total) + " left to plan";
 				document.getElementById("budget-percent").textContent = percent + "%";
 				document.getElementById("progress-fill").style.width = Math.min(percent, 100) + "%";
 				document.getElementById("progress-fill").classList.toggle("over", percent > 100);
 				var progress = document.getElementById("budget-progress");
 				progress.setAttribute("aria-valuemax", String(budget));
-				progress.setAttribute("aria-valuenow", String(total));
-				document.getElementById("budget-total").parentElement.setAttribute("aria-label", money(budget) + " budget");
+				progress.setAttribute("aria-valuenow", String(Math.min(total, budget)));
+				progress.setAttribute("aria-valuetext", total > budget ?
+					moneyExact(total) + " estimated, " + moneyExact(total - budget) +
+						" over budget" :
+					moneyExact(total) + " estimated of " + moneyExact(budget) +
+						" budget");
+				document.getElementById("budget-total").parentElement.setAttribute("aria-label", moneyExact(budget) + " budget");
 			}
 			function render() {
 				document.querySelectorAll("[data-period]").forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.period === period)); });
@@ -564,26 +733,130 @@
 			function openRecipeDialog(date, slot) {
 				target = { date: date, slot: slot };
 				var readable = new Date(date + "T12:00:00").toLocaleDateString("en-CA", { weekday: "long" });
-				document.getElementById("dialog-subtitle").textContent = readable + " " + slot + " · choose a recipe for two";
+				document.getElementById("dialog-subtitle").textContent = readable + " " + slot + " · choose a recipe for one";
 				document.getElementById("plan-date").innerHTML = getDatesForPeriod().map(function (day) {
 					return '<option value="' + dateKey(day) + '">' + day.toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" }) + '</option>';
 				}).join("");
 				document.getElementById("plan-date").value = date;
 				document.getElementById("plan-slot").value = slot;
-				document.getElementById("recipe-options").innerHTML = recipeIds.map(function (id) {
-					var recipe = food[id];
-					return '<button class="recipe-option" type="button" data-recipe="' + id + '"><img src="' + imageUrl(recipe.image) + '" alt="" loading="lazy"><span><strong>' + safeText(recipe.name) + '</strong><small>Simple, tasty & made for two</small></span><span class="option-price">' + money(recipe.cost) + '</span></button>';
-				}).join("");
+				renderRecipeOptions();
+				resetCustomMealForm();
 				document.getElementById("recipe-dialog").showModal();
+			}
+			function addCustomIngredientRow() {
+				var fields = document.getElementById("custom-ingredient-fields");
+				if (fields.children.length >= 20) {
+					showToast("Add up to 20 ingredients per custom meal.");
+					return;
+				}
+				var row = document.createElement("div");
+				row.className = "custom-ingredient-row";
+				row.innerHTML = '<input type="text" maxlength="80" aria-label="Ingredient name" placeholder="e.g. Kraft Dinner"><input type="text" maxlength="80" aria-label="Amount" placeholder="e.g. 1 box"><button class="remove-custom-ingredient" type="button" data-remove-custom-ingredient aria-label="Remove ingredient">×</button>';
+				fields.appendChild(row);
+			}
+			function resetCustomMealForm() {
+				document.getElementById("custom-meal-form").reset();
+				document.getElementById("custom-ingredient-fields").innerHTML = "";
+				addCustomIngredientRow();
+			}
+			function renderRecipeOptions() {
+				var recipeIds = Object.keys(food);
+				var favoriteIds = recipeIds.filter(function (id) {
+					return state.favoriteRecipes.indexOf(id) !== -1;
+				});
+				var otherIds = recipeIds.filter(function (id) {
+					return state.favoriteRecipes.indexOf(id) === -1;
+				});
+				function renderOption(id) {
+					var recipe = food[id];
+					var isFavorite = state.favoriteRecipes.indexOf(id) !== -1;
+					return '<div class="recipe-option-row"><button class="recipe-option" type="button" data-recipe="' + safeText(id) + '"><img src="' + imageUrl(recipe.image) + '" alt="" loading="lazy"><span><strong>' + safeText(recipe.name) + '</strong><small>Serves ' + recipeServings(recipe) + '</small></span><span class="option-price">' + moneyExact(recipeCostPerPerson(recipe)) + '</span></button><button class="favorite-toggle" type="button" data-favorite-recipe="' + safeText(id) + '" aria-label="' + (isFavorite ? "Remove " + safeText(recipe.name) + " from favorites" : "Add " + safeText(recipe.name) + " to favorites") + '" aria-pressed="' + isFavorite + '" title="' + (isFavorite ? "Remove from favorites" : "Save to favorites") + '">' + (isFavorite ? "★" : "☆") + '</button></div>';
+				}
+				var sections = [];
+				if (favoriteIds.length) {
+					sections.push('<h3 class="recipe-options-heading">Favorites</h3>' + favoriteIds.map(renderOption).join(""));
+				}
+				if (otherIds.length) {
+					sections.push('<h3 class="recipe-options-heading">All recipes</h3>' + otherIds.map(renderOption).join(""));
+				}
+				document.getElementById("recipe-options").innerHTML = sections.join("");
+			}
+			function toggleFavorite(recipeId) {
+				if (!food[recipeId]) return;
+				var favoriteIndex = state.favoriteRecipes.indexOf(recipeId);
+				if (favoriteIndex === -1) state.favoriteRecipes.push(recipeId);
+				else state.favoriteRecipes.splice(favoriteIndex, 1);
+				saveState();
+				renderRecipeOptions();
 			}
 			function changeMeal(date, slot, recipeId) {
 				if (!food[recipeId]) return;
 				if (!state.plans[date]) state.plans[date] = { lunch: null, dinner: null };
 				state.plans[date][slot] = recipeId;
+				setMealSkipped(date, slot, false);
 				var saved = saveState();
 				render();
 				document.getElementById("recipe-dialog").close();
 				if (saved) showToast("Meal added to your plan");
+			}
+			function createCustomMeal(event) {
+				event.preventDefault();
+				var name = document.getElementById("custom-meal-name").value.trim();
+				var cost = Number(document.getElementById("custom-meal-price").value);
+				if (name.length < 2 || name.length > 80 ||
+					!Number.isFinite(cost) || cost < 0.01 || cost > 999.99) {
+					showToast("Enter a meal name and a price between $0.01 and $999.99.");
+					return;
+				}
+				var ingredients = [];
+				var invalidIngredient = false;
+				document.querySelectorAll("#custom-ingredient-fields .custom-ingredient-row").forEach(function (row) {
+					var fields = row.querySelectorAll("input");
+					var ingredientName = fields[0].value.trim();
+					var amount = fields[1].value.trim();
+					if (!ingredientName && !amount) return;
+					if (!ingredientName || !amount) {
+						invalidIngredient = true;
+						return;
+					}
+					ingredients.push([ingredientName, amount]);
+				});
+				if (invalidIngredient) {
+					showToast("Enter both an ingredient and amount, or leave both blank.");
+					return;
+				}
+				if (!target) return;
+				target.date = document.getElementById("plan-date").value;
+				target.slot = document.getElementById("plan-slot").value;
+				var recipeId = "ai-custom-" + Date.now().toString(36) + "-" +
+					Object.keys(state.customRecipes).length.toString(36);
+				while (food[recipeId]) recipeId += "x";
+				var recipe = {
+					name: name,
+					cost: Math.round(cost * 100) / 100,
+					servings: 1,
+					image: "photo-1547592180-85f173990554",
+					ingredients: ingredients,
+					manualPrice: true
+				};
+				state.customRecipes[recipeId] = recipe;
+				food[recipeId] = recipe;
+				resetCustomMealForm();
+				changeMeal(target.date, target.slot, recipeId);
+			}
+			function removeMeal(date, slot) {
+				if (!state.plans[date]) state.plans[date] = { lunch: null, dinner: null };
+				state.plans[date][slot] = null;
+				setMealSkipped(date, slot, true);
+				var saved = saveState();
+				render();
+				if (saved) showToast("Meal skipped for your event");
+			}
+			function restoreSkippedMeal(date, slot) {
+				setMealSkipped(date, slot, false);
+				var saved = saveState();
+				render();
+				if (saved) showToast("Meal slot is available again");
 			}
 			function setAiStatus(message) {
 				document.getElementById("ai-status").textContent = message;
@@ -635,8 +908,168 @@
 					return '<li>' + safeText(step) + '</li>';
 				}).join("");
 				document.getElementById("recipe-detail-body").innerHTML =
-					'<h3>Ingredients · serves two</h3><ul>' + ingredients + '</ul><h3>How to make it</h3><ol>' + instructions + '</ol>';
+					'<h3>Ingredients · serves ' + recipeServings(recipe) + '</h3><ul>' + ingredients + '</ul><h3>How to make it</h3><ol>' + instructions + '</ol>';
 				document.getElementById("recipe-detail-dialog").showModal();
+			}
+			function validMealOption(option) {
+				return option && typeof option.name === "string" &&
+					option.name.trim().length >= 2 &&
+					typeof option.description === "string" &&
+					Array.isArray(option.ingredients) &&
+					option.ingredients.length >= 2 &&
+					option.ingredients.every(function (item) {
+						return item && typeof item.name === "string" &&
+							typeof item.amount === "string";
+					}) &&
+					Array.isArray(option.instructions) &&
+					option.instructions.length > 0 &&
+					Number.isFinite(Number(option.cost)) &&
+					Number(option.cost) > 0;
+			}
+			function mealOptionCount(category) {
+				return Object.keys(selectedMealOptions[category]).length;
+			}
+			function selectedMealOptionTotal() {
+				var totalCents = ["lunch", "dinner"].reduce(function (sum, category) {
+					return sum + Object.keys(selectedMealOptions[category]).reduce(
+						function (categorySum, index) {
+							return categorySum + Math.round(
+								Number(pendingMealOptions[category + "Options"][index].cost) * 100
+							);
+						},
+						0
+					);
+				}, 0);
+				return totalCents / 100;
+			}
+			function renderMealOptionCards(category) {
+				var options = pendingMealOptions[category + "Options"];
+				var selected = selectedMealOptions[category];
+				var limit = pendingMealSlots[category].length;
+				document.getElementById(category + "-option-count").textContent =
+					mealOptionCount(category) + " / " + limit + " selected";
+				document.getElementById(category + "-option-list").innerHTML =
+					options.map(function (option, index) {
+						var isSelected = Boolean(selected[index]);
+						var disabled = !isSelected && mealOptionCount(category) >= limit;
+						var ingredients = option.ingredients.map(function (item) {
+							return item.amount + " " + item.name;
+						}).join(" · ");
+						return '<button class="meal-option-card' +
+							(isSelected ? " selected" : "") +
+							'" type="button" data-meal-option data-category="' +
+							category + '" data-index="' + index +
+							'" aria-pressed="' + isSelected + '"' +
+							(disabled ? " disabled" : "") + '><span><strong>' +
+							safeText(option.name) + '</strong><small>' +
+							safeText(option.description) + '</small><small>' +
+							safeText(ingredients) +
+							'</small></span><span class="option-price">' +
+							moneyExact(option.cost) + '</span></button>';
+					}).join("");
+			}
+			function renderMealOptionBudget() {
+				var lunchCount = mealOptionCount("lunch");
+				var dinnerCount = mealOptionCount("dinner");
+				var total = selectedMealOptionTotal();
+				var budget = Number(state.weeklyBudget);
+				var selectedCount = lunchCount + dinnerCount;
+				document.getElementById("meal-options-selection-count").textContent =
+					lunchCount + " lunch · " + dinnerCount + " dinner selected";
+				document.getElementById("meal-options-total").textContent =
+					moneyExact(total);
+				document.getElementById("meal-options-budget").textContent =
+					moneyExact(budget);
+				document.getElementById("meal-options-note").textContent =
+					total > budget ?
+						moneyExact(total - budget) +
+							" over budget. You can still apply these selections." :
+						moneyExact(budget - total) +
+							" left. Estimates are per serving, not a package-price total.";
+				var applyButton = document.getElementById("apply-meal-options");
+				applyButton.disabled = selectedCount === 0;
+				applyButton.textContent = selectedCount ?
+					"Use " + selectedCount + " selected meal(s)" :
+					"Select meals to continue";
+			}
+			function renderMealOptions() {
+				renderMealOptionCards("lunch");
+				renderMealOptionCards("dinner");
+				renderMealOptionBudget();
+				document.getElementById("meal-options-subtitle").textContent =
+					"Choose up to " + pendingMealSlots.lunch.length + " lunches and " +
+					pendingMealSlots.dinner.length +
+					" dinners. Selections fill available weekdays in order.";
+			}
+			function toggleMealOption(category, index) {
+				if (!pendingMealOptions || !pendingMealSlots ||
+					!selectedMealOptions[category]) return;
+				if (selectedMealOptions[category][index]) {
+					delete selectedMealOptions[category][index];
+				} else if (mealOptionCount(category) < pendingMealSlots[category].length) {
+					selectedMealOptions[category][index] = true;
+				} else {
+					showToast("Choose up to the available " + category + " slots.");
+					return;
+				}
+				renderMealOptions();
+			}
+			function applyMealOptions() {
+				if (!pendingMealOptions || !pendingMealSlots) return;
+				var dates = getDatesForPeriod();
+				var imageIds = [
+					"photo-1512621776951-a57141f2eefd",
+					"photo-1473093295043-cdd812d0e601",
+					"photo-1551504734-5ee1c4a1479b",
+					"photo-1467003909585-2f8a72700288"
+				];
+				dates.forEach(function (date) {
+					state.plans[dateKey(date)] = { lunch: null, dinner: null };
+				});
+				var generatedAt = Date.now().toString(36);
+				["lunch", "dinner"].forEach(function (category) {
+					var options = pendingMealOptions[category + "Options"];
+					var selected = Object.keys(selectedMealOptions[category])
+						.map(Number).sort(function (left, right) { return left - right; });
+					selected.forEach(function (optionIndex, slotIndex) {
+						var option = options[optionIndex];
+						var recipeId = "ai-" + generatedAt + "-" + category +
+							"-" + optionIndex;
+						var recipe = {
+							name: option.name,
+							description: option.description,
+							cost: Number(option.cost),
+							servings: 1,
+							image: imageIds[(optionIndex + (category === "dinner" ? 1 : 0)) % imageIds.length],
+							ingredients: option.ingredients.map(function (item) {
+								return [item.name, item.amount];
+							}),
+							instructions: option.instructions
+						};
+						state.customRecipes[recipeId] = recipe;
+						food[recipeId] = recipe;
+						state.plans[pendingMealSlots[category][slotIndex]][category] =
+							recipeId;
+					});
+				});
+				var total = selectedMealOptionTotal();
+				var budget = Number(state.weeklyBudget);
+				state.estimatedPrices = {};
+				var saved = saveState();
+				render();
+				document.getElementById("meal-options-dialog").close();
+				setAiStatus("Selected-meal estimate: " + moneyExact(total) +
+					(total > budget ?
+						" (" + moneyExact(total - budget) + " over budget)." :
+						" (" + moneyExact(budget - total) + " left).") +
+					" Per-serving estimates; grocery package totals may differ.");
+				if (saved) showToast("Selected meals added to your week");
+			}
+			function dismissMealOptions() {
+				pendingMealOptions = null;
+				pendingMealSlots = null;
+				selectedMealOptions = { lunch: {}, dinner: {} };
+				document.getElementById("meal-options-dialog").close();
 			}
 			async function generateMealPlan() {
 				var button = document.getElementById("generate-plan");
@@ -644,29 +1077,44 @@
 				var location = document.getElementById("store-location").value.trim();
 				var dates = getDatesForPeriod();
 				var preferences = readFoodPreferences();
+				var skipMeals = [];
+				dates.forEach(function (date) {
+					["lunch", "dinner"].forEach(function (slot) {
+						if (isMealSkipped(date, slot)) {
+							skipMeals.push({ date: dateKey(date), slot: slot });
+						}
+					});
+				});
 				if (store.length < 2 || location.length < 2) {
 					showToast("Enter a grocery store and store area first.");
+					return;
+				}
+				if (period === "week" && skipMeals.length === dates.length * 2) {
+					showToast("All meal slots this week are skipped.");
 					return;
 				}
 				state.foodPreferences = { include: preferences.includeFoods, avoid: preferences.avoidFoods };
 				saveState();
 				button.disabled = true;
 				button.setAttribute("aria-busy", "true");
-				button.textContent = "Finding live prices…";
-				setAiStatus("Checking current listings and building your plan…");
+				button.textContent = "Asking OpenAI…";
+				setAiStatus("OpenAI is planning meals and estimating grocery prices" +
+					(skipMeals.length ? " around " + skipMeals.length + " skipped meal(s)" : "") + "…");
 				try {
-					var response = await fetch("/api/generate-meals", {
+					var response = await fetch(MEAL_PLAN_ENDPOINT, {
 						method: "POST",
 						headers: { "Content-Type": "application/json" },
 						body: JSON.stringify({
 							period: period,
+							mode: period === "week" ? "options" : "plan",
 							startDate: dateKey(dates[0]),
 							dayCount: dates.length,
 							budget: period === "week" ? state.weeklyBudget : state.weeklyBudget * dates.length / 7,
 							store: store,
 							location: location,
 							includeFoods: preferences.includeFoods,
-							avoidFoods: preferences.avoidFoods
+							avoidFoods: preferences.avoidFoods,
+							skipMeals: skipMeals
 						})
 					});
 					var result;
@@ -677,17 +1125,65 @@
 							"Open this planner from Firebase Hosting after deploying the meal-plan function." :
 							"The meal-plan service returned an unreadable response.");
 					}
-					if (!response.ok) throw new Error(result.error || "Couldn't generate a priced plan.");
-					if (!Array.isArray(result.meals) || result.meals.length !== dates.length * 2 ||
-						!Array.isArray(result.shoppingList)) throw new Error("The recipe service returned an incomplete plan.");
+					if (!response.ok) throw new Error(result.error || "Couldn't generate an estimated plan.");
+					if (period === "week") {
+						if (!Array.isArray(result.lunchOptions) ||
+							result.lunchOptions.length !== 12 ||
+							!result.lunchOptions.every(validMealOption) ||
+							!Array.isArray(result.dinnerOptions) ||
+							result.dinnerOptions.length !== 12 ||
+							!result.dinnerOptions.every(validMealOption) ||
+							result.priceType !== "estimate") {
+							throw new Error("The recipe service returned incomplete meal options.");
+						}
+						var skippedSlots = {};
+						skipMeals.forEach(function (meal) {
+							skippedSlots[meal.date + ":" + meal.slot] = true;
+						});
+						pendingMealOptions = {
+							lunchOptions: result.lunchOptions,
+							dinnerOptions: result.dinnerOptions
+						};
+						pendingMealSlots = {
+							lunch: dates.filter(function (date) {
+								return !skippedSlots[dateKey(date) + ":lunch"];
+							}).map(dateKey),
+							dinner: dates.filter(function (date) {
+								return !skippedSlots[dateKey(date) + ":dinner"];
+							}).map(dateKey)
+						};
+						selectedMealOptions = { lunch: {}, dinner: {} };
+						renderMealOptions();
+						document.getElementById("meal-options-dialog").showModal();
+						setAiStatus("Choose up to " +
+							(pendingMealSlots.lunch.length +
+								pendingMealSlots.dinner.length) +
+							" meals. The popup total updates with your selections.");
+						return;
+					}
+					if (!Array.isArray(result.meals) ||
+						result.meals.length !== dates.length * 2 - skipMeals.length ||
+						!Array.isArray(result.shoppingList) || result.priceType !== "estimate" ||
+						typeof result.overBudget !== "boolean" ||
+						!Number.isFinite(Number(result.basketTotal))) {
+						throw new Error("The recipe service returned an incomplete plan.");
+					}
 
 					var dateSet = {};
 					dates.forEach(function (date) { dateSet[dateKey(date)] = true; });
 					var newPlans = {};
+					dates.forEach(function (date) {
+						newPlans[dateKey(date)] = { lunch: null, dinner: null };
+					});
+					var skippedKeys = {};
+					skipMeals.forEach(function (meal) {
+						skippedKeys[meal.date + ":" + meal.slot] = true;
+					});
 					var newRecipes = {};
 					var imageIds = ["photo-1512621776951-a57141f2eefd", "photo-1473093295043-cdd812d0e601", "photo-1551504734-5ee1c4a1479b", "photo-1467003909585-2f8a72700288"];
 					result.meals.forEach(function (meal, index) {
 						if (!dateSet[meal.date] || (meal.slot !== "lunch" && meal.slot !== "dinner") ||
+							skippedKeys[meal.date + ":" + meal.slot] ||
 							!meal.recipe || !Array.isArray(meal.recipe.ingredients)) {
 							throw new Error("The recipe service returned an invalid meal.");
 						}
@@ -696,23 +1192,33 @@
 							name: meal.recipe.name,
 							description: meal.recipe.description,
 							cost: Number(meal.recipe.cost),
+							servings: 1,
 							image: imageIds[index % imageIds.length],
 							ingredients: meal.recipe.ingredients.map(function (item) { return [item.name, item.amount]; }),
 							instructions: meal.recipe.instructions
 						};
-						if (!newPlans[meal.date]) newPlans[meal.date] = { lunch: null, dinner: null };
 						if (newPlans[meal.date][meal.slot]) throw new Error("The recipe service returned a duplicate meal.");
 						newPlans[meal.date][meal.slot] = id;
 					});
 					if (Object.keys(newPlans).length !== dates.length ||
-						Object.keys(newPlans).some(function (key) { return !newPlans[key].lunch || !newPlans[key].dinner; })) {
+						Object.keys(newPlans).some(function (key) {
+							return ["lunch", "dinner"].some(function (slot) {
+								var skipped = skippedKeys[key + ":" + slot];
+								return skipped ? Boolean(newPlans[key][slot]) :
+									!newPlans[key][slot];
+							});
+						})) {
 						throw new Error("The recipe service returned an incomplete day.");
 					}
 					var newPrices = {};
 					result.shoppingList.forEach(function (item) {
+						if (!Number.isFinite(Number(item.total)) ||
+							!Number.isInteger(Number(item.uses)) || Number(item.uses) < 1) {
+							throw new Error("The recipe service returned an invalid price estimate.");
+						}
 						newPrices[groceryKey(item.name)] = {
-							amount: item.amount + (item.packages > 1 ? " · " + item.packages + " packs" : ""),
 							total: Number(item.total),
+							uses: Number(item.uses),
 							title: item.title + " · " + item.source
 						};
 					});
@@ -721,11 +1227,19 @@
 						food[id] = newRecipes[id];
 					});
 					Object.keys(newPlans).forEach(function (key) { state.plans[key] = newPlans[key]; });
-					state.livePrices = newPrices;
+					state.estimatedPrices = newPrices;
 					var saved = saveState();
 					render();
-					setAiStatus("Live listing basket: " + moneyExact(result.basketTotal) + " CAD. Prices and availability can change.");
-					if (saved) showToast("Your store-priced meal plan is ready");
+					var budget = period === "week" ? state.weeklyBudget :
+						state.weeklyBudget * dates.length / 7;
+					var budgetNote = result.overBudget ?
+						" That's ~" + moneyExact(result.basketTotal - budget) +
+							" over budget; remove meals or edit your budget." :
+						" That's within budget.";
+					setAiStatus("OpenAI-estimated basket: ~" +
+						moneyExact(result.basketTotal) + " CAD." + budgetNote +
+						" Verify prices with your store.");
+					if (saved) showToast("Your AI-estimated meal plan is ready");
 				} catch (error) {
 					setAiStatus(error.message);
 					showToast(error.message);
@@ -757,6 +1271,23 @@
 				openRecipeDialog(dateKey(date), "dinner");
 			});
 			document.getElementById("generate-plan").addEventListener("click", generateMealPlan);
+			document.querySelector(".meal-option-groups").addEventListener("click", function (event) {
+				var option = event.target.closest("[data-meal-option]");
+				if (option && !option.disabled) {
+					toggleMealOption(option.dataset.category, Number(option.dataset.index));
+				}
+			});
+			document.getElementById("apply-meal-options").addEventListener("click", applyMealOptions);
+			document.getElementById("close-meal-options").addEventListener("click", dismissMealOptions);
+			document.getElementById("cancel-meal-options").addEventListener("click", dismissMealOptions);
+			document.getElementById("meal-options-dialog").addEventListener("close", function () {
+				pendingMealOptions = null;
+				pendingMealSlots = null;
+				selectedMealOptions = { lunch: {}, dinner: {} };
+			});
+			document.getElementById("meal-options-dialog").addEventListener("click", function (event) {
+				if (event.target === event.currentTarget) dismissMealOptions();
+			});
 			document.querySelectorAll("[data-food-type]").forEach(function (input) {
 				input.addEventListener("change", function () {
 					var preferences = readFoodPreferences();
@@ -772,6 +1303,16 @@
 				});
 			});
 			weekGrid.addEventListener("click", function (event) {
+				var skipButton = event.target.closest("[data-remove-meal]");
+				if (skipButton) {
+					removeMeal(skipButton.dataset.date, skipButton.dataset.slot);
+					return;
+				}
+				var restoreButton = event.target.closest("[data-restore-skip]");
+				if (restoreButton) {
+					restoreSkippedMeal(restoreButton.dataset.date, restoreButton.dataset.slot);
+					return;
+				}
 				var detailsButton = event.target.closest("[data-recipe-detail]");
 				if (detailsButton) {
 					openRecipeDetails(detailsButton.dataset.recipeDetail);
@@ -780,7 +1321,18 @@
 				var button = event.target.closest("[data-date][data-slot]");
 				if (button) openRecipeDialog(button.dataset.date, button.dataset.slot);
 			});
+			monthGrid.addEventListener("click", function (event) {
+				var skipButton = event.target.closest("[data-remove-meal]");
+				if (skipButton) {
+					removeMeal(skipButton.dataset.date, skipButton.dataset.slot);
+				}
+			});
 			document.getElementById("recipe-options").addEventListener("click", function (event) {
+				var favoriteButton = event.target.closest("[data-favorite-recipe]");
+				if (favoriteButton) {
+					toggleFavorite(favoriteButton.dataset.favoriteRecipe);
+					return;
+				}
 				var button = event.target.closest("[data-recipe]");
 				if (button && target) {
 					target.date = document.getElementById("plan-date").value;
@@ -788,17 +1340,23 @@
 					changeMeal(target.date, target.slot, button.dataset.recipe);
 				}
 			});
+			document.getElementById("custom-meal-form").addEventListener("submit", createCustomMeal);
+			document.getElementById("add-custom-ingredient").addEventListener("click", addCustomIngredientRow);
+			document.getElementById("custom-ingredient-fields").addEventListener("click", function (event) {
+				var removeButton = event.target.closest("[data-remove-custom-ingredient]");
+				if (removeButton) removeButton.closest(".custom-ingredient-row").remove();
+			});
 			document.getElementById("plan-date").addEventListener("change", function () {
 				if (!target) return;
 				target.date = this.value;
 				var readable = new Date(target.date + "T12:00:00").toLocaleDateString("en-CA", { weekday: "long" });
-				document.getElementById("dialog-subtitle").textContent = readable + " " + target.slot + " · choose a recipe for two";
+				document.getElementById("dialog-subtitle").textContent = readable + " " + target.slot + " · choose a recipe for one";
 			});
 			document.getElementById("plan-slot").addEventListener("change", function () {
 				if (!target) return;
 				target.slot = this.value;
 				var readable = new Date(target.date + "T12:00:00").toLocaleDateString("en-CA", { weekday: "long" });
-				document.getElementById("dialog-subtitle").textContent = readable + " " + target.slot + " · choose a recipe for two";
+				document.getElementById("dialog-subtitle").textContent = readable + " " + target.slot + " · choose a recipe for one";
 			});
 			document.getElementById("close-dialog").addEventListener("click", function () { document.getElementById("recipe-dialog").close(); });
 			document.getElementById("close-recipe-detail").addEventListener("click", function () { document.getElementById("recipe-detail-dialog").close(); });
@@ -824,7 +1382,7 @@
 			document.getElementById("copy-list").addEventListener("click", function () {
 				var checked = state.checked;
 				var text = getGroceries().filter(function (item) { return !checked[item.key]; }).map(function (item) {
-					return "□ " + item.name + " — " + item.amount + (item.price === null ? "" : " · " + moneyExact(item.price));
+					return "□ " + item.name + " — " + item.amount + (item.price === null ? "" : " · ~" + moneyExact(item.price) + " est.");
 				}).join("\n");
 				if (!text) { showToast("Your list is all checked off!"); return; }
 				if (!navigator.clipboard || !navigator.clipboard.writeText) { showToast("Copy isn't available in this browser."); return; }
